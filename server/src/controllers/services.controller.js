@@ -1,4 +1,5 @@
 import { Destination, Offer, Service } from '../models/index.js';
+import { activeOfferFilter, activeOffersByService } from '../utils/activeOffers.js';
 import { ApiError } from '../utils/ApiError.js';
 import { paginate } from '../utils/pagination.js';
 import { escapeRegex, normalizeText } from '../utils/text.js';
@@ -151,10 +152,7 @@ export async function listServices(req, res) {
 
   const now = new Date();
   if (hasOffer === true) {
-    const promoServiceIds = await Offer.distinct('service', {
-      startDate: { $lte: now },
-      endDate: { $gte: now },
-    });
+    const promoServiceIds = await Offer.distinct('service', activeOfferFilter(now));
     conditions.push({ _id: { $in: promoServiceIds } });
   }
 
@@ -174,31 +172,10 @@ export async function listServices(req, res) {
   });
 
   // US5.2 : associer l'offre active principale à chaque service affiché.
-  const serviceIds = result.items.map((item) => item._id);
-  const activeOffers =
-    serviceIds.length > 0
-      ? await Offer.find({
-          service: { $in: serviceIds },
-          startDate: { $lte: now },
-          endDate: { $gte: now },
-        })
-          .select('service title discountPercent discountedPrice endDate')
-          .sort({ endDate: 1 })
-      : [];
-
-  const offerByService = new Map();
-  for (const offer of activeOffers) {
-    const key = String(offer.service);
-    if (!offerByService.has(key)) {
-      offerByService.set(key, {
-        _id: offer._id,
-        title: offer.title,
-        discountPercent: offer.discountPercent ?? null,
-        discountedPrice: offer.discountedPrice ?? null,
-        endDate: offer.endDate,
-      });
-    }
-  }
+  const offerByService = await activeOffersByService(
+    result.items.map((item) => item._id),
+    now,
+  );
 
   res.json({
     ...result,

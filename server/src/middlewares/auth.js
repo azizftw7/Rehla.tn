@@ -10,15 +10,10 @@ function readBearerToken(req) {
 }
 
 /**
- * Exige un token valide (en-tête « Authorization: Bearer <token> »)
- * et place l'utilisateur courant dans req.user.
+ * Utilisateur correspondant au token (rôle et statut relus en base : un changement prend effet
+ * immédiatement). Lève 401 (token invalide ou expiré, compte supprimé) ou 403 (compte suspendu).
  */
-export async function protect(req, _res, next) {
-  const token = readBearerToken(req);
-  if (!token) {
-    throw ApiError.unauthorized('Authentification requise. Connectez-vous.');
-  }
-
+async function userFromToken(token) {
   let payload;
   try {
     payload = jwt.verify(token, env.jwtSecret);
@@ -30,7 +25,6 @@ export async function protect(req, _res, next) {
     );
   }
 
-  // Le rôle et le statut sont relus en base : un changement prend effet immédiatement.
   const user = await User.findById(payload.id);
   if (!user) {
     throw ApiError.unauthorized("Ce compte n'existe plus. Reconnectez-vous.");
@@ -38,8 +32,35 @@ export async function protect(req, _res, next) {
   if (user.status === 'suspendu') {
     throw ApiError.forbidden(ACCOUNT_SUSPENDED);
   }
+  return user;
+}
 
-  req.user = user;
+/**
+ * Exige un token valide (en-tête « Authorization: Bearer <token> »)
+ * et place l'utilisateur courant dans req.user.
+ */
+export async function protect(req, _res, next) {
+  const token = readBearerToken(req);
+  if (!token) {
+    throw ApiError.unauthorized('Authentification requise. Connectez-vous.');
+  }
+  req.user = await userFromToken(token);
+  next();
+}
+
+/**
+ * Pour une route publique qui s'adapte à l'utilisateur connecté : place req.user si le token
+ * est valide, sinon continue comme pour un visiteur (pas d'erreur, même si le token a expiré).
+ */
+export async function optionalAuth(req, _res, next) {
+  const token = readBearerToken(req);
+  if (token) {
+    try {
+      req.user = await userFromToken(token);
+    } catch (err) {
+      if (!(err instanceof ApiError)) throw err;
+    }
+  }
   next();
 }
 

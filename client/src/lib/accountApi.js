@@ -6,3 +6,8 @@ import { apiPut } from './api.js'
 export function changePassword({ currentPassword, newPassword }) {
   return apiPut('/users/me/password', { currentPassword, newPassword })
 }
+
+/** Renseigne le profil du voyageur (etudiant, resident ou touriste) : PUT /api/users/me. */
+export function updateMyProfile(profile) {
+  return apiPut('/users/me', { profile })
+}

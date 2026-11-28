@@ -178,11 +178,11 @@
 .service-card__promo-tag {
   display: inline-flex;
   align-items: center;
-  gap: 4px;
+  gap: var(--space-1);
   padding: 2px var(--space-2);
   border-radius: var(--radius-full);
-  background: var(--terracotta);
-  color: #fff;
+  background: var(--bougainvillier);
+  color: var(--on-bougainvillier);
   font-weight: 700;
 }
 

@@ -152,7 +152,7 @@ describe('ProviderOffersPage — offres promotionnelles (US6.3)', () => {
 
     // Re-récupérer les éléments de liste après le rechargement du filtre
     const listAfterFilter = await screen.findByRole('list')
-    const [first, second] = within(listAfterFilter).getAllByRole('listitem')
+    const [first] = within(listAfterFilter).getAllByRole('listitem')
 
     // Modifier la première offre (passer en prix réduit)
     await user.click(within(first).getByRole('button', { name: 'Modifier' }))
@@ -168,7 +168,10 @@ describe('ProviderOffersPage — offres promotionnelles (US6.3)', () => {
       })
     })
 
-    // Supprimer la deuxième offre
+    // Supprimer la deuxième offre (la liste est rechargée après l'enregistrement)
+    expect(await screen.findByRole('status')).toHaveTextContent('mise à jour')
+    const listAfterSave = await screen.findByRole('list')
+    const second = within(listAfterSave).getAllByRole('listitem')[1]
     await user.click(within(second).getByRole('button', { name: 'Supprimer' }))
     const dialog = await screen.findByRole('dialog')
     await user.click(within(dialog).getByRole('button', { name: 'Supprimer' }))

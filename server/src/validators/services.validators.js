@@ -7,8 +7,8 @@ export const OBJECT_ID_REGEX = /^[0-9a-fA-F]{24}$/;
 const DATE_ONLY_REGEX = /^\d{4}-\d{2}-\d{2}$/;
 
 /**
- * Date ISO (« 2026-12-01 » ou « 2026-12-01T18:00:00Z ») convertie en Date.
- * Une date seule vaut le début du jour (from) ou la fin du jour (to), en UTC.
+- Date ISO (« 2026-12-01 » ou « 2026-12-01T18:00:00Z ») convertie en Date.
+- Une date seule vaut le début du jour (from) ou la fin du jour (to), en UTC.
  */
 export const isoDate = (label, endOfDay) =>
   z
@@ -28,9 +28,9 @@ export const isoDate = (label, endOfDay) =>
     });
 
 /**
- * Liste de valeurs séparées par des virgules (« hebergement,restaurant ») ou paramètre répété
- * (?types=a&types=b), convertie en tableau sans doublons ni valeurs vides.
- * Chaque valeur doit appartenir à `allowed` (message d'erreur `error`, sur le champ lui-même).
+- Liste de valeurs séparées par des virgules (« hebergement,restaurant ») ou paramètre répété
+- (?types=a&types=b), convertie en tableau sans doublons ni valeurs vides.
+- Chaque valeur doit appartenir à `allowed` (message d'erreur `error`, sur le champ lui-même).
  */
 export const csvEnum = (allowed, { label, error }) =>
   z.preprocess(
@@ -83,6 +83,10 @@ const listServicesObject = z.object({
     .optional(),
   free: z
     .enum(['true', 'false'], { error: 'Le filtre gratuit doit être vrai ou faux.' })
+    .transform((val) => val === 'true')
+    .optional(),
+  hasOffer: z
+    .enum(['true', 'false'], { error: 'Le filtre promotion doit être vrai ou faux.' })
     .transform((val) => val === 'true')
     .optional(),
   eventType: z

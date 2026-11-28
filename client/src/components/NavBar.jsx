@@ -13,6 +13,7 @@ import './NavBar.css'
 const NAV_LINKS = [
   { to: '/destinations', label: 'Destinations' },
   { to: '/services', label: 'Services' },
+  { to: '/offres', label: 'Offres' },
   // US5.3 : pour les visiteurs (invités à se connecter) et les voyageurs seulement.
   { to: '/partage', label: 'Partage de voyage', travelersOnly: true },
 ]

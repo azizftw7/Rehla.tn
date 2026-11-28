@@ -7,6 +7,7 @@ import adminRoutes from './admin.routes.js';
 import authRoutes from './auth.routes.js';
 import destinationsRoutes from './destinations.routes.js';
 import favoritesRoutes from './favorites.routes.js';
+import offersRoutes from './offers.routes.js';
 import providerRoutes from './provider.routes.js';
 import reviewsRoutes from './reviews.routes.js';
 import servicesRoutes from './services.routes.js';
@@ -20,6 +21,7 @@ router.use('/auth', authLimiter, authRoutes);
 router.use('/users', usersRoutes);
 router.use('/favorites', favoritesRoutes);
 router.use('/destinations', destinationsRoutes);
+router.use('/offers', offersRoutes);
 // US4.2 : langues des guides (déclarée ici, avant /services/:id).
 router.get('/services/languages', listGuideLanguages);
 router.use('/services', servicesRoutes);

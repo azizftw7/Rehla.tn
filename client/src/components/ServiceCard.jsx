@@ -1,11 +1,11 @@
-import { CalendarDays, EyeOff, MapPin, ShieldAlert, Star, UtensilsCrossed } from 'lucide-react'
+import { CalendarDays, EyeOff, MapPin, ShieldAlert, Star, Tag, UtensilsCrossed } from 'lucide-react'
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { getAccommodationLabel } from '../data/accommodationTypes.js'
 import { formatLanguageList } from '../data/languages.js'
 import { CATEGORIES } from '../data/categories.js'
 import { formatRating } from '../lib/reviewsApi.js'
-import { formatEventPeriod, formatServicePrice } from '../lib/servicesApi.js'
+import { formatEventPeriod, formatOfferDiscount, formatServicePrice } from '../lib/servicesApi.js'
 import FavoriteButton from './FavoriteButton.jsx'
 import Icon from './Icon.jsx'
 import './ServiceCard.css'
@@ -36,6 +36,7 @@ export default function ServiceCard({ service, to, children, favorite = true }) 
     ratingCount,
     hidden,
     languages,
+    activeOffer,
   } = service
 
   const [imageFailed, setImageFailed] = useState(false)
@@ -53,6 +54,7 @@ export default function ServiceCard({ service, to, children, favorite = true }) 
     (type === 'guide' ? formatLanguageList(languages) : null)
   const eventPeriod = type === 'evenement' ? formatEventPeriod(event) : null
   const priceLabel = formatServicePrice(service)
+  const offerLabel = activeOffer ? formatOfferDiscount(activeOffer) : null
 
   return (
     <article
@@ -122,6 +124,12 @@ export default function ServiceCard({ service, to, children, favorite = true }) 
           )}
           {specialty && <span className="service-card__tag legende">{specialty}</span>}
           {free && <span className="service-card__free-tag legende">Gratuit</span>}
+          {offerLabel && (
+            <span className="service-card__promo-tag legende" title={activeOffer.title}>
+              <Icon icon={Tag} size={13} />
+              {offerLabel}
+            </span>
+          )}
         </div>
 
         {eventPeriod && (

@@ -1,4 +1,4 @@
-import { CircleCheck, Eye, EyeOff, MessageSquareText, Pencil, Plus, Trash2 } from 'lucide-react'
+import { CircleCheck, Eye, EyeOff, MessageSquareText, Pencil, Plus, Tag, Trash2 } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { useLocation, useNavigate, useSearchParams } from 'react-router-dom'
 import Button from '../../components/Button.jsx'
@@ -144,6 +144,9 @@ export default function MyServicesPage() {
             </p>
           </div>
           <div className="mes-services__header-actions">
+            <Button to="/prestataire/offres" variant="secondary" icon={Tag}>
+              Offres promo
+            </Button>
             <Button to="/prestataire/avis" variant="secondary" icon={MessageSquareText}>
               Avis reçus
             </Button>

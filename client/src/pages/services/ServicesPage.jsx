@@ -36,6 +36,7 @@ export default function ServicesPage() {
   const to = searchParams.get('to') || ''
   const maxPrice = searchParams.get('maxPrice') || ''
   const freeOnly = searchParams.get('free') === 'true'
+  const offerOnly = searchParams.get('hasOffer') === 'true'
   // US4.2 : langue parlée par le guide.
   const language = searchParams.get('language') || ''
   const page = Math.max(1, Number(searchParams.get('page')) || 1)
@@ -55,6 +56,7 @@ export default function ServicesPage() {
   const effectiveAccommodationType = type === 'hebergement' ? accommodationType : ''
   const effectiveMaxPrice = !freeOnly ? maxPrice : ''
   const effectiveFree = freeOnly ? 'true' : ''
+  const effectiveHasOffer = offerOnly ? 'true' : ''
   const isEvent = type === 'evenement'
   const isGuide = type === 'guide'
   const effectiveLanguage = isGuide ? language : ''
@@ -72,6 +74,7 @@ export default function ServicesPage() {
     accommodationType: effectiveAccommodationType,
     maxPrice: effectiveMaxPrice,
     free: effectiveFree,
+    hasOffer: effectiveHasOffer,
     eventType: effectiveEventType,
     from: effectiveFrom,
     to: effectiveTo,
@@ -115,6 +118,7 @@ export default function ServicesPage() {
         accommodationType: effectiveAccommodationType,
         maxPrice: effectiveMaxPrice,
         free: effectiveFree,
+        hasOffer: effectiveHasOffer,
         eventType: effectiveEventType,
         from: effectiveFrom,
         to: effectiveTo,
@@ -147,6 +151,7 @@ export default function ServicesPage() {
     effectiveAccommodationType,
     effectiveMaxPrice,
     effectiveFree,
+    effectiveHasOffer,
     effectiveEventType,
     effectiveFrom,
     effectiveTo,
@@ -194,6 +199,7 @@ export default function ServicesPage() {
       (isEvent && to) ||
       maxPrice ||
       freeOnly ||
+      offerOnly ||
       effectiveLanguage,
   )
 
@@ -454,6 +460,15 @@ export default function ServicesPage() {
               onChange={(e) => updateParams({ free: e.target.checked ? 'true' : '' })}
             />
             Gratuit uniquement
+          </label>
+
+          <label className="services-page__checkbox texte-s">
+            <input
+              type="checkbox"
+              checked={offerOnly}
+              onChange={(e) => updateParams({ hasOffer: e.target.checked ? 'true' : '' })}
+            />
+            En promotion
           </label>
 
           <Button type="submit" variant="primary">

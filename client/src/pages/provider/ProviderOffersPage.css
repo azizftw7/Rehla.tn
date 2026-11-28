@@ -1,0 +1,211 @@
+/* Page « Offres promotionnelles » (US6.3). Réutilise les classes d'en-tête de MyServicesPage et ServicesPage. */
+
+.mes-offres__layout {
+  display: grid;
+  grid-template-columns: minmax(0, 400px) minmax(0, 1fr);
+  gap: var(--space-6);
+  align-items: start;
+}
+
+@media (max-width: 900px) {
+  .mes-offres__layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.mes-offres__card {
+  display: grid;
+  gap: var(--space-4);
+  padding: var(--space-5);
+  border: 1px solid var(--bordure);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+}
+
+.mes-offres__form {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.mes-offres__field {
+  display: grid;
+  gap: var(--space-1);
+}
+
+.mes-offres__field label,
+.mes-offres__fieldset legend {
+  font-weight: 600;
+  color: var(--encre-1);
+}
+
+.mes-offres__input {
+  width: 100%;
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--bordure);
+  border-radius: var(--radius-md);
+  background: var(--fond);
+  color: var(--encre-1);
+  font: inherit;
+}
+
+.mes-offres__input:focus {
+  outline: 2px solid var(--bleu);
+  outline-offset: 1px;
+}
+
+.mes-offres__fieldset {
+  display: grid;
+  gap: var(--space-3);
+  margin: 0;
+  padding: var(--space-3);
+  border: 1px solid var(--bordure);
+  border-radius: var(--radius-md);
+}
+
+.mes-offres__radios {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-4);
+}
+
+.mes-offres__radio {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  cursor: pointer;
+}
+
+.mes-offres__dates {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-3);
+}
+
+@media (max-width: 480px) {
+  .mes-offres__dates {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.mes-offres__form-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.mes-offres__list-section {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.mes-offres__filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.mes-offres__filter {
+  padding: var(--space-1) var(--space-3);
+  border: 1px solid var(--bordure);
+  border-radius: var(--radius-full);
+  background: var(--surface);
+  color: var(--encre-2);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.mes-offres__filter[aria-pressed='true'] {
+  border-color: var(--bleu);
+  background: var(--bleu);
+  color: var(--on-bleu, #fff);
+}
+
+.mes-offres__list {
+  display: grid;
+  gap: var(--space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.mes-offres__item {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: var(--space-4);
+  padding: var(--space-4) var(--space-5);
+  border: 1px solid var(--bordure);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+}
+
+.mes-offres__item-main {
+  display: grid;
+  gap: var(--space-2);
+  min-width: 0;
+  flex: 1 1 260px;
+}
+
+.mes-offres__item-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.mes-offres__discount {
+  padding: 2px var(--space-2);
+  border-radius: var(--radius-full);
+  background: var(--bougainvillier);
+  color: var(--on-bougainvillier, #fff);
+  font-weight: 700;
+}
+
+.mes-offres__status {
+  padding: 2px var(--space-2);
+  border-radius: var(--radius-full);
+  font-weight: 600;
+}
+
+.mes-offres__status--active {
+  background: var(--vert-pale, #e6f4ea);
+  color: var(--vert-texte, #137333);
+}
+
+.mes-offres__status--upcoming {
+  background: var(--safran-pale, #fef7e0);
+  color: var(--safran-texte, #b06000);
+}
+
+.mes-offres__status--expired {
+  background: var(--surface-alt);
+  color: var(--encre-2);
+}
+
+.mes-offres__service-link {
+  color: var(--bleu);
+  font-weight: 600;
+}
+
+.mes-offres__meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0;
+  color: var(--encre-2);
+}
+
+.mes-offres__item-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.mes-offres__field-error {
+  margin: 0;
+  color: var(--erreur, #c5221f);
+  font-size: 0.875rem;
+}

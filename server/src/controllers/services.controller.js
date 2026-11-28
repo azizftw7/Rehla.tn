@@ -27,9 +27,9 @@ const capitalize = (value) => value.charAt(0).toLocaleUpperCase('fr') + value.sl
 const OBJECT_ID_REGEX = /^[0-9a-fA-F]{24}$/;
 
 /**
- * Un filtre propre à un type (type d'hébergement, catégorie d'activité, période…) ne restreint
- * que ce type : avec « hébergements + restaurants » et le type « dar », on voit les dars et
- * tous les restaurants (US2.3).
+- Un filtre propre à un type (type d'hébergement, catégorie d'activité, période…) ne restreint
+- que ce type : avec « hébergements + restaurants » et le type « dar », on voit les dars et
+- tous les restaurants (US2.3).
  */
 function onlyForType(serviceType, criteria) {
   return { $or: [{ type: { $ne: serviceType } }, { type: serviceType, ...criteria }] };
@@ -56,8 +56,8 @@ function eventCriteria({ eventType, from, to }) {
 }
 
 /**
- * GET /api/services?type=|types=a,b&destination=&search=&cuisine=&activityCategory=
- *   &accommodationType=&eventType=&from=&to=&free=&maxPrice=&minRating=&language=&page=&limit=
+- GET /api/services?type=|types=a,b&destination=&search=&cuisine=&activityCategory=
+-   &accommodationType=&eventType=&from=&to=&free=&hasOffer=&maxPrice=&minRating=&language=&page=&limit=
  */
 export async function listServices(req, res) {
   const {
@@ -72,6 +72,7 @@ export async function listServices(req, res) {
     from,
     to,
     free,
+    hasOffer,
     maxPrice,
     minRating,
     language,
@@ -148,6 +149,15 @@ export async function listServices(req, res) {
     filter.ratingAverage = { $gte: minRating };
   }
 
+  const now = new Date();
+  if (hasOffer === true) {
+    const promoServiceIds = await Offer.distinct('service', {
+      startDate: { $lte: now },
+      endDate: { $gte: now },
+    });
+    conditions.push({ _id: { $in: promoServiceIds } });
+  }
+
   if (conditions.length > 0) {
     filter.$and = conditions;
   }
@@ -163,12 +173,45 @@ export async function listServices(req, res) {
     populate: { path: 'destination', select: 'name slug region' },
   });
 
-  res.json(result);
+  // US5.2 : associer l'offre active principale à chaque service affiché.
+  const serviceIds = result.items.map((item) => item._id);
+  const activeOffers =
+    serviceIds.length > 0
+      ? await Offer.find({
+          service: { $in: serviceIds },
+          startDate: { $lte: now },
+          endDate: { $gte: now },
+        })
+          .select('service title discountPercent discountedPrice endDate')
+          .sort({ endDate: 1 })
+      : [];
+
+  const offerByService = new Map();
+  for (const offer of activeOffers) {
+    const key = String(offer.service);
+    if (!offerByService.has(key)) {
+      offerByService.set(key, {
+        _id: offer._id,
+        title: offer.title,
+        discountPercent: offer.discountPercent ?? null,
+        discountedPrice: offer.discountedPrice ?? null,
+        endDate: offer.endDate,
+      });
+    }
+  }
+
+  res.json({
+    ...result,
+    items: result.items.map((item) => {
+      const doc = item.toObject ? item.toObject() : item;
+      return { ...doc, activeOffer: offerByService.get(String(doc._id)) ?? null };
+    }),
+  });
 }
 
 /**
- * GET /api/services/languages (public, US4.2) : langues parlées par les guides visibles,
- * sans doublon (« français » et « Français » ne comptent qu'une fois), triées. → { languages }
+- GET /api/services/languages (public, US4.2) : langues parlées par les guides visibles,
+- sans doublon (« français » et « Français » ne comptent qu'une fois), triées. → { languages }
  */
 export async function listGuideLanguages(_req, res) {
   const values = await Service.distinct('languages', { type: 'guide', hidden: false });

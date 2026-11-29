@@ -44,7 +44,7 @@ describe('utils/pagination', () => {
     await Destination.create(
       ['A', 'B', 'C'].map((name, i) => ({
         name,
-        region: 'R',
+        region: 'Tunis',
         location: { type: 'Point', coordinates: [10 + i, 35] },
       })),
     );

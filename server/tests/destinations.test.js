@@ -168,3 +168,121 @@ describe('US2.3 — GET /api/destinations?types= (recherche de l’accueil)', ()
     expect(res.body.details[0].field).toBe('types');
   });
 });
+
+describe('US2.4 — GET /api/destinations?region= (filtre par gouvernorat)', () => {
+  it('ne garde que les destinations du gouvernorat demandé (slug)', async () => {
+    await Destination.create({
+      name: 'Médenine',
+      region: 'Médenine',
+      location: point(10.5, 33.35),
+    });
+
+    const res = await search({ region: 'medenine' });
+
+    expect(res.status).toBe(200);
+    expect(names(res)).toEqual(['Djerba', 'Médenine']);
+    expect(res.body.items.every((d) => d.region === 'Médenine')).toBe(true);
+    expect(res.body.total).toBe(2);
+  });
+
+  it('accepte un slug composé et ignore la casse : « Le-Kef »', async () => {
+    await Destination.create({ name: 'Le Kef', region: 'Le Kef', location: point(8.71, 36.18) });
+
+    expect(names(await search({ region: 'Le-Kef' }))).toEqual(['Le Kef']);
+  });
+
+  it('gouvernorat sans destination : liste vide (200)', async () => {
+    const res = await search({ region: 'zaghouan' });
+
+    expect(res.status).toBe(200);
+    expect(res.body).toEqual({ items: [], total: 0, page: 1, pages: 0 });
+  });
+
+  it('« region= » vide : pas de filtre', async () => {
+    const res = await search({ region: '' });
+
+    expect(res.status).toBe(200);
+    expect(res.body.total).toBe(DESTINATIONS.length);
+  });
+
+  it('se combine avec la recherche par nom', async () => {
+    expect(names(await search({ region: 'tunis', search: 'sidi' }))).toEqual(['Sidi Bou Saïd']);
+    expect(names(await search({ region: 'tunis', search: 'djerba' }))).toEqual([]);
+  });
+
+  it.each(['sahel', 'Médenine', 'cap-bon'])(
+    'refuse une région inconnue « %s » (400)',
+    async (region) => {
+      const res = await search({ region });
+
+      expect(res.status).toBe(400);
+      expect(res.body.details).toEqual([
+        {
+          field: 'region',
+          message:
+            'Gouvernorat inconnu : choisissez un des 24 gouvernorats (ex. medenine, tunis, le-kef).',
+        },
+      ]);
+    },
+  );
+});
+
+describe('US2.4 — GET /api/destinations/regions', () => {
+  it('renvoie les 24 gouvernorats avec leur nombre de destinations', async () => {
+    const res = await request(app).get('/api/destinations/regions');
+
+    expect(res.status).toBe(200);
+    expect(res.body.total).toBe(24);
+    expect(res.body.items).toHaveLength(24);
+    const bySlug = Object.fromEntries(res.body.items.map((item) => [item.slug, item]));
+    expect(bySlug.medenine).toEqual({
+      name: 'Médenine',
+      slug: 'medenine',
+      capital: 'Médenine',
+      location: { type: 'Point', coordinates: [10.5055, 33.3549] },
+      destinationCount: 1,
+    });
+    expect(bySlug.tunis.destinationCount).toBe(1);
+    expect(bySlug.jendouba.destinationCount).toBe(1);
+    expect(bySlug.zaghouan.destinationCount).toBe(0);
+    const total = res.body.items.reduce((sum, item) => sum + item.destinationCount, 0);
+    expect(total).toBe(DESTINATIONS.length);
+  });
+
+  it('suit l’ordre alphabétique de la liste officielle', async () => {
+    const res = await request(app).get('/api/destinations/regions');
+
+    expect(res.body.items.map((item) => item.name)).toEqual([
+      'Ariana',
+      'Béja',
+      'Ben Arous',
+      'Bizerte',
+      'Gabès',
+      'Gafsa',
+      'Jendouba',
+      'Kairouan',
+      'Kasserine',
+      'Kébili',
+      'Le Kef',
+      'Mahdia',
+      'La Manouba',
+      'Médenine',
+      'Monastir',
+      'Nabeul',
+      'Sfax',
+      'Sidi Bouzid',
+      'Siliana',
+      'Sousse',
+      'Tataouine',
+      'Tozeur',
+      'Tunis',
+      'Zaghouan',
+    ]);
+  });
+
+  it('n’est pas confondu avec une destination nommée par son slug', async () => {
+    const res = await request(app).get('/api/destinations/regions');
+
+    expect(res.body).not.toHaveProperty('destination');
+  });
+});

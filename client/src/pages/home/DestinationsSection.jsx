@@ -6,6 +6,8 @@ import Icon from '../../components/Icon.jsx'
 import { apiGet } from '../../lib/api.js'
 
 const LIMIT = 6
+// US2.4 : parmi les 26 destinations, on met en avant celles qui ont déjà des adresses.
+const WITH_SERVICES = 'hebergement,restaurant,activite,evenement,guide'
 const SKELETON_COUNT = 3
 
 export default function DestinationsSection() {
@@ -14,7 +16,7 @@ export default function DestinationsSection() {
 
   useEffect(() => {
     const controller = new AbortController()
-    apiGet(`/destinations?limit=${LIMIT}`, { signal: controller.signal })
+    apiGet(`/destinations?types=${WITH_SERVICES}&limit=${LIMIT}`, { signal: controller.signal })
       .then((data) => setState({ status: 'success', items: data.items }))
       .catch((err) => {
         if (err.name !== 'AbortError') setState({ status: 'error', message: err.message })

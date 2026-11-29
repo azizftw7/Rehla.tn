@@ -1,5 +1,9 @@
 import { Router } from 'express';
-import { getDestination, listDestinations } from '../controllers/destinations.controller.js';
+import {
+  getDestination,
+  listDestinations,
+  listRegions,
+} from '../controllers/destinations.controller.js';
 import { validate } from '../middlewares/validate.js';
 import {
   destinationSlugSchema,
@@ -10,6 +14,8 @@ import {
 const router = Router();
 
 router.get('/', validate({ query: listDestinationsSchema }), listDestinations);
+// Avant « /:slug » : « regions » n'est pas un slug de destination.
+router.get('/regions', listRegions);
 router.get('/:slug', validate({ params: destinationSlugSchema }), getDestination);
 
 export default router;

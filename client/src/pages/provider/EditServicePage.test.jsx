@@ -179,6 +179,19 @@ describe('EditServicePage — formulaire prérempli', () => {
   })
 })
 
+describe('EditServicePage — gouvernorat (US2.4)', () => {
+  it('présélectionne le gouvernorat de la destination du service', async () => {
+    mockApi({
+      'GET /provider/services/s1': () => jsonResponse({ service: SERVICE }),
+      'GET /destinations': () => jsonResponse(DESTINATIONS),
+    })
+    renderPage()
+
+    expect(await screen.findByLabelText('Gouvernorat')).toHaveValue('medenine')
+    await waitFor(() => expect(screen.getByLabelText('Destination *')).toHaveValue('d1'))
+  })
+})
+
 describe('EditServicePage — erreurs de chargement', () => {
   it('indique qu’un service introuvable (ou d’un autre prestataire) n’existe pas', async () => {
     mockApi({

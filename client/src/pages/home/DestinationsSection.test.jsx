@@ -58,7 +58,7 @@ describe('Section « Où partir cet automne ? »', () => {
     expect(within(cards[0]).getByRole('img', { name: 'Vue de Djerba' })).toBeInTheDocument()
     expect(within(cards[0]).getByText('Médenine')).toBeInTheDocument()
     expect(fetchMock).toHaveBeenCalledWith(
-      'http://localhost:5000/api/destinations?limit=6',
+      'http://localhost:5000/api/destinations?types=hebergement,restaurant,activite,evenement,guide&limit=6',
       expect.objectContaining({ signal: expect.any(AbortSignal) }),
     )
   })

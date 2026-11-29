@@ -119,11 +119,6 @@
   background: var(--bleu-pale);
 }
 
-.navbar__user svg {
-  flex-shrink: 0;
-  color: var(--bleu);
-}
-
 .navbar__user-name {
   overflow: hidden;
   text-overflow: ellipsis;

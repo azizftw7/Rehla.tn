@@ -1,5 +1,6 @@
 import { Info, Save, Share2 } from 'lucide-react'
 import { useId, useRef, useState } from 'react'
+import { Link } from 'react-router-dom'
 import Button from '../../components/Button.jsx'
 import Icon from '../../components/Icon.jsx'
 import TravelerCard from '../../components/TravelerCard.jsx'
@@ -386,6 +387,11 @@ export default function TripShareForm({
               <span className="legende partage-form__optional">(aucune photo sur votre compte)</span>
             )}
           </label>
+          {!user?.avatarUrl && (
+            <p className="legende partage-form__optional">
+              Ajoutez une photo depuis <Link to="/mon-compte">Mon compte</Link>.
+            </p>
+          )}
 
           <label className="services-page__checkbox">
             <input

@@ -1,10 +1,12 @@
 import { CircleCheck, Eye, EyeOff, MessageSquareText, Pencil, Plus, Tag, Trash2 } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
-import { useLocation, useNavigate, useSearchParams } from 'react-router-dom'
+import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom'
+import Avatar from '../../components/Avatar.jsx'
 import Button from '../../components/Button.jsx'
 import ConfirmDialog from '../../components/ConfirmDialog.jsx'
 import Icon from '../../components/Icon.jsx'
 import ServiceCard, { ServiceCardSkeleton } from '../../components/ServiceCard.jsx'
+import { useAuth } from '../../hooks/useAuth.js'
 import { deleteService, fetchMyServices, setServiceHidden } from '../../lib/servicesApi.js'
 import { FormAlert } from '../auth/AuthLayout.jsx'
 import '../services/ServicesPage.css'
@@ -17,6 +19,8 @@ const editUrl = (service) => `/prestataire/services/${service._id}/modifier`
 
 /** /prestataire/services : le prestataire voit, modifie, masque/réaffiche et supprime ses services. */
 export default function MyServicesPage() {
+  const { user } = useAuth()
+  const businessName = user?.provider?.businessName || user?.name || 'Mon activité'
   const location = useLocation()
   const navigate = useNavigate()
   const [searchParams, setSearchParams] = useSearchParams()
@@ -135,6 +139,16 @@ export default function MyServicesPage() {
       <div className="container">
         <header className="services-page__header mes-services__header">
           <div className="mes-services__heading">
+            {/* US1.6 : photo de profil (ou initiale) et nom commercial du prestataire. */}
+            <div className="mes-services__identity">
+              <Avatar name={businessName} src={user?.avatarUrl} size="lg" />
+              <div className="mes-services__identity-text">
+                <p className="titre-4 mes-services__business">{businessName}</p>
+                <Link to="/mon-compte" className="texte-s mes-services__account-link">
+                  Modifier mon profil
+                </Link>
+              </div>
+            </div>
             <p className="surtitre">Espace prestataire</p>
             <h1 id="mes-services-titre" ref={titleRef} tabIndex={-1} className="titre-1">
               Mes services

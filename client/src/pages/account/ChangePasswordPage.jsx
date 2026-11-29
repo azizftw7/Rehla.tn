@@ -1,5 +1,6 @@
-import { CircleCheck, KeyRound } from 'lucide-react'
+import { ArrowLeft, CircleCheck, KeyRound } from 'lucide-react'
 import { useState } from 'react'
+import { Link } from 'react-router-dom'
 import Button from '../../components/Button.jsx'
 import Icon from '../../components/Icon.jsx'
 import { changePassword } from '../../lib/accountApi.js'
@@ -101,6 +102,10 @@ export default function ChangePasswordPage() {
       <title>Modifier mon mot de passe — Rehla.tn</title>
       <div className="container">
         <header className="services-page__header">
+          <Link to="/mon-compte" className="texte-s mot-de-passe-page__back">
+            <Icon icon={ArrowLeft} size={16} />
+            Retour à mon compte
+          </Link>
           <p className="surtitre">Mon compte</p>
           <h1 id="mot-de-passe-titre" className="titre-1">
             Modifier mon mot de passe

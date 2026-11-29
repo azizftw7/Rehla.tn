@@ -1,10 +1,11 @@
-import { CircleUserRound, KeyRound, LogOut, Menu, Moon, ShieldCheck, Store, Sun, X } from 'lucide-react'
+import { KeyRound, LogOut, Menu, Moon, ShieldCheck, Store, Sun, X } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { NavLink, useLocation } from 'react-router-dom'
 import { useAuth } from '../hooks/useAuth.js'
 import { useTheme } from '../hooks/useTheme.js'
 import { fetchAdminStats, onAdminChange } from '../lib/adminApi.js'
 import { canBecomeProvider, isApprovedProvider } from '../lib/providerApproval.js'
+import Avatar from './Avatar.jsx'
 import Button from './Button.jsx'
 import Icon from './Icon.jsx'
 import Logo from './Logo.jsx'
@@ -102,7 +103,7 @@ export default function NavBar() {
           </ul>
           {user ? (
             <div className="navbar__actions">
-              {/* Le nom mène à « Mon compte » (informations et profil). */}
+              {/* Le nom mène à « Mon compte » ; US1.6 : photo de profil, sinon l'initiale. */}
               <NavLink
                 to="/mon-compte"
                 end
@@ -110,7 +111,7 @@ export default function NavBar() {
                 title={`${user.name} — mon compte`}
                 onClick={closeMenu}
               >
-                <Icon icon={CircleUserRound} size={20} />
+                <Avatar name={user.name} src={user.avatarUrl} size="xs" />
                 <span className="visually-hidden">Connecté en tant que </span>
                 <span className="navbar__user-name">{user.name}</span>
                 <span className="visually-hidden"> — mon compte</span>

@@ -1,7 +1,7 @@
 import { CalendarRange, Home, MapPin, MessageCircle, UsersRound } from 'lucide-react'
-import { useState } from 'react'
 import { getProfileLabel } from '../data/travelerProfiles.js'
 import { formatStay } from '../lib/tripSharesApi.js'
+import Avatar from './Avatar.jsx'
 import Icon from './Icon.jsx'
 import './TravelerCard.css'
 
@@ -13,31 +13,23 @@ import './TravelerCard.css'
  * - destination : nom de la destination (facultatif), headingLevel : niveau du titre.
  */
 export default function TravelerCard({ traveler, destination, headingLevel = 3 }) {
-  const [photoFailed, setPhotoFailed] = useState(false)
   const name = traveler.name || 'Voyageur'
   const firstName = name.split(/\s+/)[0] || name
   const profile = getProfileLabel(traveler.profile)
   const stay = formatStay(traveler.startDate, traveler.endDate)
   const Heading = `h${headingLevel}`
-  const showPhoto = traveler.avatarUrl && !photoFailed
   const days = traveler.overlapDays
 
   return (
     <article className="traveler-card">
       <header className="traveler-card__head">
-        <span className="traveler-card__avatar arche" aria-hidden={showPhoto ? undefined : true}>
-          {showPhoto ? (
-            <img
-              src={traveler.avatarUrl}
-              alt={`Photo de ${name}`}
-              width="48"
-              height="56"
-              onError={() => setPhotoFailed(true)}
-            />
-          ) : (
-            name.charAt(0).toUpperCase()
-          )}
-        </span>
+        <Avatar
+          name={name}
+          src={traveler.avatarUrl}
+          alt={`Photo de ${name}`}
+          size="md"
+          tone="bougainvillier"
+        />
         <div className="traveler-card__who">
           <Heading className="titre-4 traveler-card__name">{name}</Heading>
           {(profile || traveler.city) && (

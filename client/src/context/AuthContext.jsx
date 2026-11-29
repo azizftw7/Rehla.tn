@@ -56,6 +56,12 @@ export function AuthProvider({ children }) {
     return user
   }, [])
 
+  // US1.6 : après une modification du compte, la réponse du serveur remplace l'utilisateur
+  // (la barre de navigation affiche aussitôt le nouveau nom ou la nouvelle photo).
+  const updateUser = useCallback((user) => {
+    setSession((prev) => (prev.token && user ? { ...prev, user } : prev))
+  }, [])
+
   const logout = useCallback(() => {
     setStoredToken(null)
     setSession(LOGGED_OUT)
@@ -69,9 +75,10 @@ export function AuthProvider({ children }) {
       login,
       register,
       refreshUser,
+      updateUser,
       logout,
     }),
-    [session, login, register, refreshUser, logout],
+    [session, login, register, refreshUser, updateUser, logout],
   )
 
   return <AuthContext value={value}>{children}</AuthContext>

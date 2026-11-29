@@ -132,11 +132,42 @@ describe('NavBar — utilisateur connecté', () => {
       'href',
       '/mon-compte/mot-de-passe',
     )
+    // US1.6 : le nom mène à « Mon compte ».
+    const accountName = new RegExp(`Connecté en tant que\\s*${account.name}\\s*— mon compte`)
+    expect(screen.getByRole('link', { name: accountName })).toHaveAttribute('href', '/mon-compte')
   })
 
   it('pas de lien « Mot de passe » pour un visiteur', () => {
     renderWithRouter(<NavBar />)
     expect(screen.queryByRole('link', { name: 'Mot de passe' })).not.toBeInTheDocument()
+  })
+
+  it('pas de lien « Mon compte » pour un visiteur', () => {
+    renderWithRouter(<NavBar />)
+    expect(screen.queryByRole('link', { name: /mon compte/i })).not.toBeInTheDocument()
+  })
+
+  it('US1.6 — affiche la photo de profil, sinon l’initiale', async () => {
+    const { unmount } = renderConnected({
+      _id: 'u1',
+      name: 'Amel Trabelsi',
+      role: 'voyageur',
+      avatarUrl: 'https://res.cloudinary.com/demo/image/upload/rehla/avatars/amel.png',
+    })
+    const link = await screen.findByRole('link', { name: /Amel Trabelsi\s*— mon compte/ })
+    // Photo décorative : le nom est écrit à côté.
+    const photo = link.querySelector('img')
+    expect(photo).toHaveAttribute(
+      'src',
+      'https://res.cloudinary.com/demo/image/upload/rehla/avatars/amel.png',
+    )
+    expect(photo).toHaveAttribute('alt', '')
+    unmount()
+
+    renderConnected({ _id: 'u2', name: 'karim', role: 'voyageur' })
+    const other = await screen.findByRole('link', { name: /karim\s*— mon compte/ })
+    expect(other.querySelector('img')).toBeNull()
+    expect(other.querySelector('.avatar')).toHaveTextContent(/^K$/)
   })
 
   it('déconnecte l’utilisateur (y compris depuis le menu mobile)', async () => {

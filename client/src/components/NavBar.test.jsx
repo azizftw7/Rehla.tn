@@ -33,7 +33,15 @@ describe('NavBar — utilisateur connecté', () => {
     renderConnected({ _id: 'u1', name: 'Amel Trabelsi', role: 'voyageur' })
 
     expect(await screen.findByText('Amel Trabelsi')).toBeInTheDocument()
+<<<<<<< HEAD
     expect(screen.getByText(/Mon compte :/)).toHaveClass('visually-hidden')
+=======
+    expect(screen.getByText(/Connecté en tant que/)).toHaveClass('visually-hidden')
+    // Le nom mène à « Mon compte » (même lien sur mobile : un seul menu, replié ou non).
+    expect(
+      screen.getByRole('link', { name: /Connecté en tant que\s*Amel Trabelsi\s*— mon compte/ }),
+    ).toHaveAttribute('href', '/mon-compte')
+>>>>>>> main
     expect(screen.getByRole('button', { name: 'Déconnexion' })).toBeInTheDocument()
     expect(screen.queryByRole('link', { name: 'Connexion' })).not.toBeInTheDocument()
     expect(screen.queryByRole('link', { name: 'Inscription' })).not.toBeInTheDocument()

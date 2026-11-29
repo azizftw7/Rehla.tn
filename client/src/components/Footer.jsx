@@ -4,33 +4,50 @@ import { canBecomeProvider } from '../lib/providerApproval.js'
 import Logo from './Logo.jsx'
 import './Footer.css'
 
-const COLUMNS = [
-  {
-    title: 'Explorer',
-    links: [
-      { to: '/destinations', label: 'Destinations' },
-      { to: '/partage', label: 'Partage de voyage' },
-    ],
-  },
-  {
-    title: 'Prestataires',
-    links: [
-      { to: '/inscription?role=prestataire', label: 'Devenir prestataire', becomeProvider: true },
-      { to: '/connexion', label: 'Espace prestataire' },
-    ],
-  },
-  {
-    title: 'Mon compte',
-    links: [
-      { to: '/connexion', label: 'Connexion' },
-      { to: '/inscription', label: 'Inscription' },
-    ],
-  },
-]
+/**
+ * Colonnes du pied de page selon la session :
+ * - « Devenir prestataire » : visiteur ou voyageur ;
+ * - « Espace prestataire » : son espace pour un prestataire, l'inscription prestataire pour un
+ *   visiteur, absent pour un voyageur ou un admin ;
+ * - Connexion / Inscription : seulement si personne n'est connecté (« Mon compte » sinon).
+ * Pendant la vérification de la session, les liens qui en dépendent sont masqués.
+ */
+function getColumns({ user, loading }) {
+  const visitor = !loading && !user
+  const providerLinks = [
+    canBecomeProvider({ user, loading }) && {
+      to: '/inscription?role=prestataire',
+      label: 'Devenir prestataire',
+    },
+    user?.role === 'prestataire' && { to: '/prestataire/services', label: 'Espace prestataire' },
+    visitor && { to: '/inscription?role=prestataire', label: 'Espace prestataire' },
+  ]
+  const accountLinks = user
+    ? [
+        { to: '/mon-compte', label: 'Mon profil' },
+        { to: '/mon-compte/mot-de-passe', label: 'Mot de passe' },
+      ]
+    : [
+        visitor && { to: '/connexion', label: 'Connexion' },
+        visitor && { to: '/inscription', label: 'Inscription' },
+      ]
+
+  return [
+    {
+      title: 'Explorer',
+      links: [
+        { to: '/destinations', label: 'Destinations' },
+        { to: '/offres', label: 'Offres' },
+        { to: '/partage', label: 'Partage de voyage' },
+      ],
+    },
+    { title: 'Prestataires', links: providerLinks.filter(Boolean) },
+    { title: 'Mon compte', links: accountLinks.filter(Boolean) },
+  ].filter((column) => column.links.length > 0)
+}
 
 export default function Footer() {
-  const session = useAuth()
-  const showBecomeProvider = canBecomeProvider(session)
+  const columns = getColumns(useAuth())
 
   return (
     <footer className="footer">
@@ -43,17 +60,15 @@ export default function Footer() {
           </p>
         </div>
 
-        {COLUMNS.map((column) => (
+        {columns.map((column) => (
           <nav key={column.title} className="footer__col" aria-label={column.title}>
             <h2 className="footer__title">{column.title}</h2>
             <ul role="list">
-              {column.links
-                .filter((link) => !link.becomeProvider || showBecomeProvider)
-                .map((link) => (
-                  <li key={link.label}>
-                    <Link to={link.to}>{link.label}</Link>
-                  </li>
-                ))}
+              {column.links.map((link) => (
+                <li key={link.label}>
+                  <Link to={link.to}>{link.label}</Link>
+                </li>
+              ))}
             </ul>
           </nav>
         ))}

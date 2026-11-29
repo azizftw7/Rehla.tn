@@ -1,4 +1,4 @@
-// Partages de voyage de démonstration (US5.3, US5.4). Développement uniquement.
+// Partages de voyage de démonstration (US5.3, US5.4, US5.5). Développement uniquement.
 // Dans un fichier à part : les dates dépendent du jour du seed.
 
 /** Minuit UTC, `days` jours après le jour du seed (dates de séjour toujours à venir). */
@@ -7,7 +7,7 @@ export const dayFromToday = (days) => {
   return new Date(Date.UTC(today.getUTCFullYear(), today.getUTCMonth(), today.getUTCDate() + days));
 };
 
-// US5.3 / US5.4 : partages de voyage. start / end : jours après le seed.
+// US5.3 / US5.4 / US5.5 : partages de voyage. start / end : jours après le seed.
 // voyageur1 (Djerba, J+12 → J+18) voit 4 co-voyageurs ; seul voyageur2 a 3 jours ou plus en commun.
 export const tripShares = [
   {
@@ -18,7 +18,7 @@ export const tripShares = [
     message: 'Quelqu’un pour partager un louage depuis Tunis et visiter Houmt Souk ?',
     city: 'Tunis',
     languages: ['Français', 'Arabe', 'Anglais'],
-    visible: { profile: true, city: true, languages: true, photo: false },
+    visible: { profile: true, city: true, languages: true, photo: false, whatsapp: false },
   },
   {
     user: 'voyageur2',
@@ -28,7 +28,8 @@ export const tripShares = [
     message: 'Partant pour une sortie en kayak sur la lagune, à plusieurs c’est mieux !',
     city: 'Sfax',
     languages: ['Arabe', 'Français'],
-    visible: { profile: true, city: true, languages: true, photo: false },
+    whatsapp: '+21620000002',
+    visible: { profile: true, city: true, languages: true, photo: false, whatsapp: true },
   },
   {
     user: 'voyageur4',
@@ -38,7 +39,7 @@ export const tripShares = [
     message: 'Étudiant, je cherche des compagnons pour la Nuit des conteurs.',
     city: 'Sousse',
     languages: ['Arabe', 'Anglais'],
-    visible: { profile: true, city: false, languages: true, photo: false },
+    visible: { profile: true, city: false, languages: true, photo: false, whatsapp: false },
   },
   {
     user: 'voyageur5',
@@ -48,7 +49,8 @@ export const tripShares = [
     message: 'Première fois en Tunisie : qui veut goûter le couscous au poisson ?',
     city: 'Milan',
     languages: ['Italien', 'Anglais', 'Français'],
-    visible: { profile: true, city: true, languages: true, photo: false },
+    whatsapp: '+393000000001',
+    visible: { profile: true, city: true, languages: true, photo: false, whatsapp: true },
   },
   // Partage minimal : seuls le prénom, l'initiale et les dates sont visibles.
   {
@@ -56,7 +58,7 @@ export const tripShares = [
     destination: 'djerba',
     start: 15,
     end: 16,
-    visible: { profile: false, city: false, languages: false, photo: false },
+    visible: { profile: false, city: false, languages: false, photo: false, whatsapp: false },
   },
   {
     user: 'voyageur3',
@@ -66,6 +68,6 @@ export const tripShares = [
     message: 'Je cherche du monde pour la randonnée chamelière au coucher du soleil.',
     city: 'Lyon',
     languages: ['Français', 'Anglais'],
-    visible: { profile: true, city: true, languages: true, photo: false },
+    visible: { profile: true, city: true, languages: true, photo: false, whatsapp: false },
   },
 ];

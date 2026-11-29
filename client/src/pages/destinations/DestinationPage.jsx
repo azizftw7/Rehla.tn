@@ -19,6 +19,7 @@ import {
 import { fetchServices, formatServicePrice } from '../../lib/servicesApi.js'
 import { fetchTransports } from '../../lib/transportsApi.js'
 import '../services/ServicesPage.css'
+import DestinationRecommendations from './DestinationRecommendations.jsx'
 import './DestinationPage.css'
 
 // Leaflet n'est chargé que sur cette page.
@@ -325,6 +326,9 @@ export default function DestinationPage() {
             </p>
           )}
         </header>
+
+        {/* US3.6 : au-dessus de la carte, masquée s'il n'y a rien à recommander. */}
+        <DestinationRecommendations slug={slug} destinationName={destination.name} />
 
         <MapFilters filters={filters} onChange={changeFilters} />
 

@@ -114,4 +114,9 @@ serviceSchema.pre(['find', 'findOne', 'countDocuments', 'distinct'], excludeHidd
 /** Filtre des services non publics (masqués par le prestataire ou par l'administrateur). */
 export const NOT_PUBLIC_FILTER = { $or: [{ hidden: true }, { hiddenByAdmin: true }] };
 
+/** Champs d'un service affichés sur une carte (ServiceCard) : favoris, recommandations. */
+export const SERVICE_CARD_FIELDS =
+  'type name description destination photos price free cuisine activityCategory ' +
+  'accommodationType event languages ratingAverage ratingCount';
+
 export const Service = mongoose.model('Service', serviceSchema);

@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest'
 import { formatStay, publicName } from '../lib/tripSharesApi.js'
 import TravelerCard from './TravelerCard.jsx'
 
-describe('TravelerCard (US5.3, US5.4)', () => {
+describe('TravelerCard (US5.3, US5.4, US5.5)', () => {
   it('affiche toutes les informations rendues visibles', () => {
     render(
       <TravelerCard
@@ -14,6 +14,7 @@ describe('TravelerCard (US5.3, US5.4)', () => {
           city: 'Sfax',
           languages: ['Arabe', 'Anglais'],
           avatarUrl: 'https://example.com/karim.png',
+          whatsappUrl: 'https://wa.me/21620000002?text=Bonjour',
           startDate: '2026-07-12T00:00:00.000Z',
           endDate: '2026-07-18T00:00:00.000Z',
           message: 'Kayak à plusieurs ?',
@@ -35,6 +36,14 @@ describe('TravelerCard (US5.3, US5.4)', () => {
       'Arabe',
       'Anglais',
     ])
+
+    const whatsappLink = within(card).getByRole('link', {
+      name: 'Contacter Karim sur WhatsApp',
+    })
+    expect(whatsappLink).toHaveAttribute('href', 'https://wa.me/21620000002?text=Bonjour')
+    expect(whatsappLink).toHaveAttribute('target', '_blank')
+    expect(whatsappLink).toHaveAttribute('rel', 'noopener noreferrer')
+    expect(whatsappLink).toHaveTextContent('Contacter sur WhatsApp')
   })
 
   it('n’affiche que le prénom, l’initiale et les dates quand rien d’autre n’est visible', () => {
@@ -53,6 +62,8 @@ describe('TravelerCard (US5.3, US5.4)', () => {
     expect(card).toHaveTextContent('1 jour en commun')
     expect(within(card).queryByRole('img')).not.toBeInTheDocument()
     expect(within(card).queryByRole('list')).not.toBeInTheDocument()
+    expect(within(card).queryByRole('link', { name: /WhatsApp/i })).not.toBeInTheDocument()
+    expect(within(card).getByText("Ce voyageur n'a pas partagé de contact.")).toBeInTheDocument()
     expect(card.textContent).not.toMatch(/Étudiant|Résident|Touriste|«/)
   })
 })

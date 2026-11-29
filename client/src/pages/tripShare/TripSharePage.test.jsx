@@ -26,7 +26,7 @@ const MY_SHARE = {
   message: 'Un louage depuis Tunis ?',
   city: 'Tunis',
   languages: ['Français'],
-  visible: { profile: true, city: true, languages: true, photo: false },
+  visible: { profile: true, city: true, languages: true, photo: false, whatsapp: false },
   travelersCount: 2,
   updatedAt: '2026-11-20T10:00:00.000Z',
 }
@@ -37,6 +37,7 @@ const CO_TRAVELERS = [
     profile: 'resident',
     city: 'Sfax',
     languages: ['Arabe'],
+    whatsappUrl: 'https://wa.me/21620000002?text=Bonjour',
     startDate: iso(14),
     endDate: iso(20),
     message: 'Kayak ?',
@@ -95,12 +96,15 @@ describe('TripSharePage — publication et aperçu (US5.3)', () => {
     ).toBeInTheDocument()
     expect(screen.getByRole('checkbox', { name: 'Prénom et initiale (toujours visibles)' })).toBeDisabled()
     expect(screen.getByRole('checkbox', { name: 'Profil' })).toBeChecked()
+    expect(
+      screen.getByRole('checkbox', { name: 'Afficher le bouton Contacter sur WhatsApp' }),
+    ).toBeDisabled()
     expect(screen.getByRole('button', { name: 'Publier mon partage' })).toBeInTheDocument()
 
     const preview = screen.getByRole('complementary', { name: 'Ce que les autres voient' })
     expect(await within(preview).findByRole('heading', { name: 'Amel T.' })).toBeInTheDocument()
     expect(within(preview).getByRole('note')).toHaveTextContent(
-      'Vos coordonnées restent privées : jamais d’e-mail ni de téléphone.',
+      'Vos coordonnées restent privées : jamais d’e-mail ni de numéro brut.',
     )
 
     expect(
@@ -139,6 +143,48 @@ describe('TripSharePage — publication et aperçu (US5.3)', () => {
     )
   })
 
+  it('gère le champ WhatsApp, la case désactivée tant que vide et l’aperçu du bouton (US5.5)', async () => {
+    const user = userEvent.setup()
+    let sent
+    renderPage({
+      'POST /trip-shares': (body) => {
+        sent = body
+        return jsonResponse({ tripShare: MY_SHARE }, 201)
+      },
+    })
+    const preview = screen.getByRole('complementary', { name: 'Ce que les autres voient' })
+    await within(preview).findByText('Étudiant')
+
+    const whatsappInput = screen.getByLabelText('Numéro WhatsApp (facultatif, format international)')
+    const whatsappCheckbox = screen.getByRole('checkbox', {
+      name: 'Afficher le bouton Contacter sur WhatsApp',
+    })
+
+    expect(whatsappCheckbox).toBeDisabled()
+    expect(
+      within(preview).getByText("Ce voyageur n'a pas partagé de contact."),
+    ).toBeInTheDocument()
+
+    await user.type(whatsappInput, '+216 20 123 456')
+    expect(whatsappCheckbox).not.toBeDisabled()
+
+    await user.click(whatsappCheckbox)
+    expect(whatsappCheckbox).toBeChecked()
+    expect(
+      within(preview).getByRole('link', { name: 'Contacter Amel sur WhatsApp' }),
+    ).toBeInTheDocument()
+
+    await fillForm()
+    await user.click(screen.getByRole('button', { name: 'Publier mon partage' }))
+
+    await waitFor(() =>
+      expect(sent).toMatchObject({
+        whatsapp: '+21620123456',
+        visible: { whatsapp: true },
+      }),
+    )
+  })
+
   it('signale les erreurs avant l’envoi', async () => {
     const user = userEvent.setup()
     const fetchMock = renderPage()
@@ -151,12 +197,19 @@ describe('TripSharePage — publication et aperçu (US5.3)', () => {
 
     await fillForm({ start: day(12), end: day(12) })
     await user.click(screen.getByRole('checkbox', { name: 'Ville de départ' }))
+    await user.type(
+      screen.getByLabelText('Numéro WhatsApp (facultatif, format international)'),
+      '12345',
+    )
     await user.click(screen.getByRole('button', { name: 'Publier mon partage' }))
     expect(
       screen.getByText("La date de retour doit être postérieure à la date d'aller."),
     ).toBeInTheDocument()
     expect(
       screen.getByText('Indiquez votre ville de départ, ou décochez « Ville de départ ».'),
+    ).toBeInTheDocument()
+    expect(
+      screen.getByText('Indiquez un numéro WhatsApp au format international (ex. +216 20 000 000).'),
     ).toBeInTheDocument()
     expect(calls(fetchMock, 'POST', '/trip-shares')).toHaveLength(0)
   })
@@ -184,7 +237,7 @@ describe('TripSharePage — publication et aperçu (US5.3)', () => {
       startDate: day(12),
       endDate: day(18),
       message: 'Un louage ?',
-      visible: { profile: true, city: false, languages: false, photo: false },
+      visible: { profile: true, city: false, languages: false, photo: false, whatsapp: false },
     })
 
     expect(

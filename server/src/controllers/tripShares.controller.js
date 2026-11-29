@@ -28,9 +28,35 @@ export function overlapDays(a, b) {
   return end < start ? 0 : Math.round((end - start) / DAY_MS) + 1;
 }
 
+function formatFrenchDate(date) {
+  return new Intl.DateTimeFormat('fr-FR', {
+    day: 'numeric',
+    month: 'long',
+    year: 'numeric',
+    timeZone: 'UTC',
+  }).format(new Date(date));
+}
+
+function buildWhatsappUrl(share, mine) {
+  if (!share.visible?.whatsapp || !share.whatsapp) {
+    return undefined;
+  }
+  const digits = share.whatsapp.replace(/\D/g, '');
+  if (!digits) {
+    return undefined;
+  }
+  const ref = mine ?? share;
+  const destination = ref.destination?.name ?? share.destination?.name ?? 'cette destination';
+  const start = formatFrenchDate(ref.startDate);
+  const end = formatFrenchDate(ref.endDate);
+  const text = `Bonjour, je vous ai trouvé sur Rehla.tn : je serai aussi à ${destination} du ${start} au ${end}.`;
+  return `https://wa.me/${digits}?text=${encodeURIComponent(text)}`;
+}
+
 /**
  * Partage tel que le voient les co-voyageurs : prénom et initiale, puis seulement ce que
- * le voyageur a coché. Jamais d'e-mail ni de téléphone (TRIP_SHARE_PUBLIC_USER_FIELDS).
+ * le voyageur a coché. Ne renvoie jamais l'e-mail ni le numéro WhatsApp brut (seul whatsappUrl
+ * est construit si visible.whatsapp est vrai).
  */
 export function toPublicTripShare(share, mine) {
   const { visible = {}, user } = share;
@@ -41,6 +67,7 @@ export function toPublicTripShare(share, mine) {
     avatarUrl: visible.photo ? user?.avatarUrl || undefined : undefined,
     city: visible.city ? share.city : undefined,
     languages: visible.languages ? share.languages : undefined,
+    whatsappUrl: buildWhatsappUrl(share, mine),
     startDate: share.startDate,
     endDate: share.endDate,
     message: share.message,
@@ -97,11 +124,13 @@ function applyForm(share, data) {
     message: data.message,
     city: data.city,
     languages: data.languages?.length ? data.languages : undefined,
+    whatsapp: data.whatsapp,
     visible: {
       profile: data.visible?.profile ?? true,
       city: data.visible?.city ?? false,
       languages: data.visible?.languages ?? false,
       photo: data.visible?.photo ?? false,
+      whatsapp: data.visible?.whatsapp ?? false,
     },
   });
 }

@@ -25,3 +25,19 @@ export const listDestinationsSchema = z.object({
 export const destinationSlugSchema = z.object({
   slug: z.string().trim().toLowerCase(),
 });
+
+/** Recommandations d'une destination (US3.6) : ?limit=6 par défaut, 20 au plus. */
+export const RECOMMENDATIONS_DEFAULT_LIMIT = 6;
+export const RECOMMENDATIONS_MAX_LIMIT = 20;
+
+export const recommendationsQuerySchema = z.object({
+  limit: z.coerce
+    .number({ error: 'La limite doit être un nombre.' })
+    .int('La limite doit être un nombre entier.')
+    .min(1, `La limite doit être comprise entre 1 et ${RECOMMENDATIONS_MAX_LIMIT}.`)
+    .max(
+      RECOMMENDATIONS_MAX_LIMIT,
+      `La limite doit être comprise entre 1 et ${RECOMMENDATIONS_MAX_LIMIT}.`,
+    )
+    .default(RECOMMENDATIONS_DEFAULT_LIMIT),
+});

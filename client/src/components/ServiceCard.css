@@ -175,6 +175,16 @@
   color: var(--surface);
   font-weight: 600;
 }
+.service-card__promo-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  padding: 2px var(--space-2);
+  border-radius: var(--radius-full);
+  background: var(--bougainvillier);
+  color: var(--on-bougainvillier);
+  font-weight: 700;
+}
 
 /* ---------- Service masqué et actions (espace prestataire) ---------- */
 

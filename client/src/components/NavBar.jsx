@@ -14,6 +14,7 @@ import './NavBar.css'
 const NAV_LINKS = [
   { to: '/destinations', label: 'Destinations' },
   { to: '/services', label: 'Services' },
+  { to: '/offres', label: 'Offres' },
   // US5.3 : pour les visiteurs (invités à se connecter) et les voyageurs seulement.
   { to: '/partage', label: 'Partage de voyage', travelersOnly: true },
 ]
@@ -102,6 +103,7 @@ export default function NavBar() {
           </ul>
           {user ? (
             <div className="navbar__actions">
+<<<<<<< HEAD
               {/* US1.6 : photo (ou initiale) et nom, lien vers « Mon compte ». */}
               <NavLink
                 to="/mon-compte"
@@ -112,6 +114,20 @@ export default function NavBar() {
                 <Avatar name={user.name} src={user.avatarUrl} size="xs" />
                 <span className="visually-hidden">Mon compte :</span>{' '}
                 <span className="navbar__user-name">{user.name}</span>
+=======
+              {/* Le nom mène à « Mon compte » (informations et profil). */}
+              <NavLink
+                to="/mon-compte"
+                end
+                className="navbar__user texte-s"
+                title={`${user.name} — mon compte`}
+                onClick={closeMenu}
+              >
+                <Icon icon={CircleUserRound} size={20} />
+                <span className="visually-hidden">Connecté en tant que </span>
+                <span className="navbar__user-name">{user.name}</span>
+                <span className="visually-hidden"> — mon compte</span>
+>>>>>>> main
               </NavLink>
               {user.role === 'prestataire' &&
                 (isApprovedProvider(user) ? (

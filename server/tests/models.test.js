@@ -214,6 +214,7 @@ describe('TripShare', () => {
       city: false,
       languages: false,
       photo: false,
+      whatsapp: false,
     });
 
     const indexes = await TripShare.collection.indexes();

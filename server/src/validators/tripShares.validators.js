@@ -5,6 +5,7 @@ import { OBJECT_ID_REGEX } from './services.validators.js';
 
 export const MAX_MESSAGE_LENGTH = 200;
 const DAY_MS = 24 * 60 * 60 * 1000;
+export const WHATSAPP_E164_REGEX = /^\+[1-9]\d{7,14}$/;
 
 const emptyToUndefined = (value) =>
   typeof value === 'string' && value.trim() === '' ? undefined : value;
@@ -72,6 +73,16 @@ export const tripShareSchema = z
       )
       .max(10, 'Indiquez au plus 10 langues.')
       .optional(),
+    whatsapp: z.preprocess(
+      (value) => (typeof value === 'string' ? emptyToUndefined(value.replace(/\s+/g, '')) : value),
+      z
+        .string({ error: 'Le numéro WhatsApp doit être un texte.' })
+        .regex(
+          WHATSAPP_E164_REGEX,
+          'Indiquez un numéro WhatsApp au format international (ex. +216 20 000 000).',
+        )
+        .optional(),
+    ),
     visible: z
       .object(
         {
@@ -79,6 +90,7 @@ export const tripShareSchema = z
           city: optionalBoolean,
           languages: optionalBoolean,
           photo: optionalBoolean,
+          whatsapp: optionalBoolean,
         },
         { error: 'Choix de visibilité invalide.' },
       )
@@ -102,6 +114,12 @@ export const tripShareSchema = z
     }
     if (data.visible?.languages && !data.languages?.length) {
       issue('languages', 'Choisissez au moins une langue, ou décochez « Langues parlées ».');
+    }
+    if (data.visible?.whatsapp && !data.whatsapp) {
+      issue(
+        'whatsapp',
+        'Indiquez votre numéro WhatsApp, ou décochez « Afficher le bouton Contacter sur WhatsApp ».',
+      );
     }
   });
 

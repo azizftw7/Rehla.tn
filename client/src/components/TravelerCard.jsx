@@ -1,4 +1,4 @@
-import { CalendarRange, Home, MapPin, UsersRound } from 'lucide-react'
+import { CalendarRange, Home, MapPin, MessageCircle, UsersRound } from 'lucide-react'
 import { useState } from 'react'
 import { getProfileLabel } from '../data/travelerProfiles.js'
 import { formatStay } from '../lib/tripSharesApi.js'
@@ -6,15 +6,16 @@ import Icon from './Icon.jsx'
 import './TravelerCard.css'
 
 /**
- * Carte d'un voyageur qui partage son déplacement (US5.3, US5.4), sur le modèle de la carte
+ * Carte d'un voyageur qui partage son déplacement (US5.3, US5.4, US5.5), sur le modèle de la carte
  * d'exemple de l'accueil. N'affiche que ce que le serveur renvoie, c'est-à-dire ce que le
- * voyageur a rendu visible : jamais d'e-mail ni de téléphone.
- * traveler : { name, profile?, avatarUrl?, city?, languages?, startDate, endDate, message?, overlapDays? }
- * destination : nom de la destination (facultatif), headingLevel : niveau du titre.
+ * voyageur a rendu visible : jamais d'e-mail ni de numéro brut.
+ * - traveler : { name, profile?, avatarUrl?, city?, languages?, whatsappUrl?, startDate, endDate, message?, overlapDays? }
+ * - destination : nom de la destination (facultatif), headingLevel : niveau du titre.
  */
 export default function TravelerCard({ traveler, destination, headingLevel = 3 }) {
   const [photoFailed, setPhotoFailed] = useState(false)
   const name = traveler.name || 'Voyageur'
+  const firstName = name.split(/\s+/)[0] || name
   const profile = getProfileLabel(traveler.profile)
   const stay = formatStay(traveler.startDate, traveler.endDate)
   const Heading = `h${headingLevel}`
@@ -86,6 +87,25 @@ export default function TravelerCard({ traveler, destination, headingLevel = 3 }
           ))}
         </ul>
       )}
+
+      <div className="traveler-card__contact">
+        {traveler.whatsappUrl ? (
+          <a
+            href={traveler.whatsappUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label={`Contacter ${firstName} sur WhatsApp`}
+            className="traveler-card__whatsapp"
+          >
+            <Icon icon={MessageCircle} size={16} />
+            Contacter sur WhatsApp
+          </a>
+        ) : (
+          <p className="legende traveler-card__no-contact">
+            Ce voyageur n&apos;a pas partagé de contact.
+          </p>
+        )}
+      </div>
     </article>
   )
 }

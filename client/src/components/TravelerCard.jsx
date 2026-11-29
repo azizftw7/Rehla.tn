@@ -1,9 +1,4 @@
-<<<<<<< HEAD
-import { CalendarRange, Home, MapPin, UsersRound } from 'lucide-react'
-=======
 import { CalendarRange, Home, MapPin, MessageCircle, UsersRound } from 'lucide-react'
-import { useState } from 'react'
->>>>>>> main
 import { getProfileLabel } from '../data/travelerProfiles.js'
 import { formatStay } from '../lib/tripSharesApi.js'
 import Avatar from './Avatar.jsx'

@@ -17,8 +17,9 @@ export function checkAvatarFile(file) {
 }
 
 /**
- * Modifie le compte : name, email (+ currentPassword si l'e-mail change),
- * profile (voyageur) ou provider (prestataire). Renvoie { user }.
+ * Met à jour ses informations : PUT /api/users/me. name ; email (+ currentPassword si
+ * l'e-mail change, US1.6) ; profile pour un voyageur ; provider { businessName, activityType,
+ * city, phone } pour un prestataire. Renvoie { user }.
  */
 export function updateMe(data) {
   return apiPut('/users/me', data)
@@ -39,14 +40,6 @@ export function deleteAvatar() {
 /** Change le mot de passe : le mot de passe actuel est vérifié par le serveur. */
 export function changePassword({ currentPassword, newPassword }) {
   return apiPut('/users/me/password', { currentPassword, newPassword })
-}
-
-/**
- * Met à jour ses informations : PUT /api/users/me (nom ; profil pour un voyageur ;
- * provider { businessName, city, phone } pour un prestataire). → { user }
- */
-export function updateMe(data) {
-  return apiPut('/users/me', data)
 }
 
 /** Renseigne le profil du voyageur (etudiant, resident ou touriste). */

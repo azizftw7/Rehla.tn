@@ -1,13 +1,25 @@
 import { KeyRound } from 'lucide-react'
 import Button from '../../components/Button.jsx'
+import { useAuth } from '../../hooks/useAuth.js'
 import AccountInfoForm from './AccountInfoForm.jsx'
 import AvatarCard from './AvatarCard.jsx'
 import '../services/ServicesPage.css'
 import '../auth/AuthPages.css'
 import './AccountPage.css'
 
-/** /mon-compte (US1.6) : photo de profil, informations du compte et lien vers le mot de passe. */
+const ROLE_LABELS = {
+  voyageur: 'Compte voyageur',
+  prestataire: 'Compte prestataire',
+  admin: 'Compte administrateur',
+}
+
+/**
+ * /mon-compte, pour tout utilisateur connecté : photo de profil (US1.6), informations du compte
+ * (et statut de validation d'un prestataire) et lien vers le mot de passe.
+ */
 export default function AccountPage() {
+  const { user } = useAuth()
+
   return (
     <section className="services-page compte-page" aria-labelledby="compte-titre">
       <title>Mon compte — Rehla.tn</title>
@@ -15,11 +27,9 @@ export default function AccountPage() {
         <header className="services-page__header">
           <p className="surtitre">Mon compte</p>
           <h1 id="compte-titre" className="titre-1">
-            Gérer mon compte
+            {user.name}
           </h1>
-          <p className="texte-l compte-page__intro">
-            Gardez votre photo et vos informations à jour.
-          </p>
+          <p className="texte-l compte-page__intro">{ROLE_LABELS[user.role] ?? 'Mon compte'}</p>
         </header>
 
         <div className="compte-page__grid">

@@ -38,6 +38,13 @@ function valuesFrom(user) {
   }
 }
 
+// Validation du compte prestataire par l'administrateur (affichée, non modifiable).
+const APPROVAL = {
+  approuve: { label: 'Compte validé', tone: 'succes' },
+  en_attente: { label: 'En attente de validation', tone: 'attente' },
+  refuse: { label: 'Demande refusée', tone: 'danger' },
+}
+
 /** Vérifications avant l'envoi (le serveur refait les siennes). */
 function validate(values, role, emailChanged) {
   const errors = {}
@@ -52,8 +59,6 @@ function validate(values, role, emailChanged) {
   if (emailChanged && !values.currentPassword) {
     errors.currentPassword = 'Saisissez votre mot de passe actuel pour changer d’adresse e-mail.'
   }
-
-  if (role === 'voyageur' && !values.profile) errors.profile = 'Choisissez votre profil.'
 
   if (role === 'prestataire') {
     const required = {
@@ -80,7 +85,8 @@ function toPayload(values, role, emailChanged) {
     payload.email = values.email.trim()
     payload.currentPassword = values.currentPassword
   }
-  if (role === 'voyageur') payload.profile = values.profile
+  // Le profil reste facultatif : il n'est envoyé que s'il est choisi.
+  if (role === 'voyageur' && values.profile) payload.profile = values.profile
   if (role === 'prestataire') {
     payload.provider = Object.fromEntries(
       PROVIDER_FIELDS.map((field) => [field, values[`provider.${field}`].trim()]),
@@ -89,7 +95,10 @@ function toPayload(values, role, emailChanged) {
   return payload
 }
 
-/** Bloc « Mes informations » (US1.6) : champs selon le rôle du compte. */
+/**
+ * Bloc « Mes informations » : champs selon le rôle du compte (US1.6 : e-mail modifiable avec le
+ * mot de passe, type d'activité) et statut de validation d'un prestataire, non modifiable.
+ */
 export default function AccountInfoForm() {
   const { user, updateUser } = useAuth()
   const [values, setValues] = useState(() => valuesFrom(user))
@@ -98,6 +107,7 @@ export default function AccountInfoForm() {
   const [submitting, setSubmitting] = useState(false)
   const [success, setSuccess] = useState(null)
   const role = user.role
+  const approval = role === 'prestataire' ? APPROVAL[user.provider?.approval] : null
   const emailChanged = normalizeEmail(values.email) !== normalizeEmail(user.email || '')
 
   const update = (field) => (event) => {
@@ -152,12 +162,31 @@ export default function AccountInfoForm() {
         Mes informations
       </h2>
 
+      {approval && (
+        <dl className="compte-infos__facts">
+          <div className="compte-infos__fact">
+            <dt className="label">Validation du compte</dt>
+            <dd>
+              <span className={`compte-infos__badge compte-infos__badge--${approval.tone} legende`}>
+                {approval.label}
+              </span>
+            </dd>
+            {user.provider?.approval === 'refuse' && user.provider?.rejectionReason && (
+              <dd className="texte-s compte-infos__note">Motif : {user.provider.rejectionReason}</dd>
+            )}
+            <dd className="legende compte-infos__note">Décidée par l’administrateur.</dd>
+          </div>
+        </dl>
+      )}
+
       <form className="auth-form" noValidate onSubmit={handleSubmit}>
         <FormAlert>{generalError}</FormAlert>
 
-        {field('name', 'Nom complet', (props) => (
-          <input {...props} type="text" autoComplete="name" required />
-        ))}
+        {field(
+          'name',
+          role === 'prestataire' ? 'Nom et prénom du responsable' : 'Nom et prénom',
+          (props) => <input {...props} type="text" autoComplete="name" required />,
+        )}
 
         {field(
           'email',
@@ -175,16 +204,21 @@ export default function AccountInfoForm() {
           )}
 
         {role === 'voyageur' &&
-          field('profile', 'Vous êtes', (props) => (
-            <select {...props} required>
-              <option value="">Choisissez votre profil</option>
-              {TRAVELER_PROFILES.map((profile) => (
-                <option key={profile.value} value={profile.value}>
-                  {profile.label}
-                </option>
-              ))}
-            </select>
-          ))}
+          field(
+            'profile',
+            'Vous êtes',
+            (props) => (
+              <select {...props}>
+                {!user.profile && <option value="">Choisissez votre profil</option>}
+                {TRAVELER_PROFILES.map((profile) => (
+                  <option key={profile.value} value={profile.value}>
+                    {profile.label}
+                  </option>
+                ))}
+              </select>
+            ),
+            'Sert à adapter les recommandations de chaque destination.',
+          )}
 
         {role === 'prestataire' && (
           <fieldset className="auth-form__group">

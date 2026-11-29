@@ -108,21 +108,8 @@
   transition:
     background-color var(--duree-base) var(--ease-standard),
     color var(--duree-base) var(--ease-standard);
-<<<<<<< HEAD
-=======
 }
 
-.navbar__user:hover {
-  background: var(--surface-alt);
-}
-
-.navbar__user.active {
-  color: var(--bleu);
-  background: var(--bleu-pale);
->>>>>>> main
-}
-
-/* US1.6 : le nom mène à « Mon compte ». */
 .navbar__user:hover {
   background: var(--surface-alt);
 }

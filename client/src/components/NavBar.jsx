@@ -1,4 +1,4 @@
-import { LogOut, Menu, Moon, ShieldCheck, Store, Sun, X } from 'lucide-react'
+import { KeyRound, LogOut, Menu, Moon, ShieldCheck, Store, Sun, X } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { NavLink, useLocation } from 'react-router-dom'
 import { useAuth } from '../hooks/useAuth.js'
@@ -103,19 +103,7 @@ export default function NavBar() {
           </ul>
           {user ? (
             <div className="navbar__actions">
-<<<<<<< HEAD
-              {/* US1.6 : photo (ou initiale) et nom, lien vers « Mon compte ». */}
-              <NavLink
-                to="/mon-compte"
-                className="navbar__user texte-s"
-                title="Mon compte"
-                onClick={closeMenu}
-              >
-                <Avatar name={user.name} src={user.avatarUrl} size="xs" />
-                <span className="visually-hidden">Mon compte :</span>{' '}
-                <span className="navbar__user-name">{user.name}</span>
-=======
-              {/* Le nom mène à « Mon compte » (informations et profil). */}
+              {/* Le nom mène à « Mon compte » ; US1.6 : photo de profil, sinon l'initiale. */}
               <NavLink
                 to="/mon-compte"
                 end
@@ -123,11 +111,10 @@ export default function NavBar() {
                 title={`${user.name} — mon compte`}
                 onClick={closeMenu}
               >
-                <Icon icon={CircleUserRound} size={20} />
+                <Avatar name={user.name} src={user.avatarUrl} size="xs" />
                 <span className="visually-hidden">Connecté en tant que </span>
                 <span className="navbar__user-name">{user.name}</span>
                 <span className="visually-hidden"> — mon compte</span>
->>>>>>> main
               </NavLink>
               {user.role === 'prestataire' &&
                 (isApprovedProvider(user) ? (
@@ -177,9 +164,18 @@ export default function NavBar() {
                   )}
                 </Button>
               )}
-              {/* Sur ordinateur, ce bouton n'affiche que son icône (libellé lu par les lecteurs
-                  d'écran, infobulle au survol) : la barre ne déborde pas. Le mot de passe se
-                  modifie depuis « Mon compte » (US1.6). */}
+              {/* Sur ordinateur, ces deux boutons n'affichent que leur icône (libellé lu par les
+                  lecteurs d'écran, infobulle au survol) : la barre ne déborde pas. */}
+              <Button
+                to="/mon-compte/mot-de-passe"
+                variant="ghost"
+                icon={KeyRound}
+                className="navbar__btn navbar__btn--compact"
+                title="Mot de passe"
+                onClick={closeMenu}
+              >
+                <span className="navbar__btn-label">Mot de passe</span>
+              </Button>
               <Button
                 variant="ghost"
                 icon={LogOut}

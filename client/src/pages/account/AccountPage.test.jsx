@@ -74,9 +74,12 @@ describe('AccountPage — page et blocs', () => {
   it('affiche les trois blocs : photo, informations et lien vers le mot de passe', async () => {
     renderPage(TRAVELER)
 
+    // En-tête : nom de l'utilisateur et type de compte.
     expect(
-      await screen.findByRole('heading', { level: 1, name: 'Gérer mon compte' }),
+      await screen.findByRole('heading', { level: 1, name: 'Amel Trabelsi' }),
     ).toBeInTheDocument()
+    expect(screen.getByText('Mon compte', { selector: '.surtitre' })).toBeInTheDocument()
+    expect(screen.getByText('Compte voyageur')).toBeInTheDocument()
     expect(screen.getByRole('heading', { level: 2, name: 'Photo de profil' })).toBeInTheDocument()
     expect(screen.getByRole('heading', { level: 2, name: 'Mes informations' })).toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'Modifier mon mot de passe' })).toHaveAttribute(
@@ -89,7 +92,7 @@ describe('AccountPage — page et blocs', () => {
     renderPage(TRAVELER, {}, { loggedIn: false })
 
     expect(await screen.findByRole('heading', { name: 'Connexion' })).toBeInTheDocument()
-    expect(screen.queryByRole('heading', { name: 'Gérer mon compte' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('heading', { name: 'Amel Trabelsi' })).not.toBeInTheDocument()
   })
 })
 
@@ -104,10 +107,13 @@ describe('AccountPage — Mes informations', () => {
         }),
     })
 
-    const name = await screen.findByLabelText('Nom complet')
+    const name = await screen.findByLabelText('Nom et prénom')
     expect(name).toHaveValue('Amel Trabelsi')
     expect(screen.getByLabelText('Adresse e-mail')).toHaveValue('amel@example.com')
     expect(screen.getByLabelText('Vous êtes')).toHaveValue('touriste')
+    expect(screen.getByLabelText('Vous êtes')).toHaveAccessibleDescription(
+      'Sert à adapter les recommandations de chaque destination.',
+    )
     expect(screen.queryByLabelText('Nom commercial')).not.toBeInTheDocument()
     expect(screen.queryByLabelText('Mot de passe actuel')).not.toBeInTheDocument()
 
@@ -125,7 +131,11 @@ describe('AccountPage — Mes informations', () => {
       profile: 'resident',
     })
     // La barre de navigation affiche aussitôt le nouveau nom.
-    expect(screen.getByRole('link', { name: 'Mon compte : Amel Ben Salah' })).toBeInTheDocument()
+    expect(
+      screen.getByRole('link', { name: /Amel Ben Salah\s*— mon compte/ }),
+    ).toBeInTheDocument()
+    // Le titre de la page suit aussi le nouveau nom.
+    expect(screen.getByRole('heading', { level: 1, name: 'Amel Ben Salah' })).toBeInTheDocument()
   })
 
   it('prestataire : modifie son activité (nom commercial, type, ville, téléphone)', async () => {
@@ -181,7 +191,8 @@ describe('AccountPage — Mes informations', () => {
   it('administrateur : seulement le nom et l’e-mail', async () => {
     renderPage(ADMIN)
 
-    expect(await screen.findByLabelText('Nom complet')).toHaveValue('Admin Rehla')
+    expect(await screen.findByLabelText('Nom et prénom')).toHaveValue('Admin Rehla')
+    expect(screen.getByText('Compte administrateur')).toBeInTheDocument()
     expect(screen.getByLabelText('Adresse e-mail')).toBeInTheDocument()
     expect(screen.queryByLabelText('Vous êtes')).not.toBeInTheDocument()
     expect(screen.queryByLabelText('Nom commercial')).not.toBeInTheDocument()
@@ -250,12 +261,78 @@ describe('AccountPage — Mes informations', () => {
       'PUT /users/me': () => Promise.reject(new TypeError('Failed to fetch')),
     })
 
-    await screen.findByLabelText('Nom complet')
+    await screen.findByLabelText('Nom et prénom')
     await user.click(screen.getByRole('button', { name: 'Enregistrer mes informations' }))
 
     expect(await screen.findByRole('alert')).toHaveTextContent(
       'Impossible de joindre le serveur. Vérifiez votre connexion puis réessayez.',
     )
+  })
+})
+
+describe('AccountPage — repris de « Mon profil » (main)', () => {
+  it('voyageur sans profil : peut enregistrer son nom, le profil reste facultatif', async () => {
+    const user = userEvent.setup()
+    const withoutProfile = { ...TRAVELER, profile: undefined }
+    const fetchMock = renderPage(withoutProfile, {
+      'PUT /users/me': (body) => jsonResponse({ user: { ...withoutProfile, ...body } }),
+    })
+
+    const profile = await screen.findByLabelText('Vous êtes')
+    expect(profile).toHaveValue('')
+    expect(within(profile).getAllByRole('option')[0]).toHaveTextContent('Choisissez votre profil')
+    await user.click(screen.getByRole('button', { name: 'Enregistrer mes informations' }))
+
+    expect(await screen.findByText('Vos informations ont été enregistrées.')).toBeInTheDocument()
+    expect(JSON.parse(calls(fetchMock, 'PUT', '/users/me')[0][1].body)).toEqual({
+      name: 'Amel Trabelsi',
+    })
+  })
+
+  it('prestataire en attente : statut de validation affiché, jamais envoyé', async () => {
+    const user = userEvent.setup()
+    const pending = { ...PROVIDER, provider: { ...PROVIDER.provider, approval: 'en_attente' } }
+    const fetchMock = renderPage(pending, {
+      'PUT /users/me': () => jsonResponse({ user: pending }),
+    })
+
+    expect(await screen.findByText('En attente de validation')).toBeInTheDocument()
+    expect(screen.getByText('Compte prestataire')).toBeInTheDocument()
+    expect(screen.getByText('Décidée par l’administrateur.')).toBeInTheDocument()
+    expect(screen.getByLabelText('Nom et prénom du responsable')).toHaveValue('Karim Jlassi')
+    await user.click(screen.getByRole('button', { name: 'Enregistrer mes informations' }))
+
+    await screen.findByText('Vos informations ont été enregistrées.')
+    const body = JSON.parse(calls(fetchMock, 'PUT', '/users/me')[0][1].body)
+    expect(body.provider).not.toHaveProperty('approval')
+  })
+
+  it('prestataire validé : statut « Compte validé »', async () => {
+    renderPage(PROVIDER)
+
+    expect(await screen.findByText('Compte validé')).toBeInTheDocument()
+  })
+
+  it('prestataire refusé : statut et motif affichés', async () => {
+    renderPage({
+      ...PROVIDER,
+      provider: { ...PROVIDER.provider, approval: 'refuse', rejectionReason: 'Adresse introuvable.' },
+    })
+
+    expect(await screen.findByText('Demande refusée')).toBeInTheDocument()
+    expect(screen.getByText('Motif : Adresse introuvable.')).toBeInTheDocument()
+  })
+
+  it('erreur générale (service indisponible) : message clair', async () => {
+    const user = userEvent.setup()
+    renderPage(TRAVELER, {
+      'PUT /users/me': () => jsonResponse({ message: 'Service momentanément indisponible.' }, 503),
+    })
+
+    await screen.findByLabelText('Nom et prénom')
+    await user.click(screen.getByRole('button', { name: 'Enregistrer mes informations' }))
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('Service momentanément indisponible.')
   })
 })
 
@@ -302,7 +379,7 @@ describe('AccountPage — Photo de profil', () => {
     const sent = calls(fetchMock, 'PATCH', '/users/me/avatar')[0][1].body
     expect(sent).toBeInstanceOf(FormData)
     expect(sent.get('avatar')).toBe(file)
-    const navLink = screen.getByRole('link', { name: 'Mon compte : Amel Trabelsi' })
+    const navLink = screen.getByRole('link', { name: /Amel Trabelsi\s*— mon compte/ })
     expect(navLink.querySelector('img')).toHaveAttribute('src', NEW_PHOTO)
   })
 

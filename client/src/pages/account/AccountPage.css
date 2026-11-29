@@ -127,3 +127,54 @@
     grid-template-columns: minmax(300px, 1fr) minmax(0, 2fr);
   }
 }
+
+/* ---------- Validation du compte prestataire (affichée, non modifiable) ---------- */
+
+.compte-infos__facts {
+  display: grid;
+  gap: var(--space-4);
+  margin: 0;
+  padding: var(--space-4);
+  border-radius: var(--radius-md);
+  background: var(--surface-alt);
+}
+
+.compte-infos__fact {
+  display: grid;
+  gap: var(--space-1);
+}
+
+.compte-infos__fact dt {
+  color: var(--encre);
+}
+
+.compte-infos__fact dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.compte-infos__note {
+  color: var(--encre-2);
+}
+
+.compte-infos__badge {
+  display: inline-flex;
+  padding: calc(var(--space-1) / 2) var(--space-2);
+  border-radius: var(--radius-full);
+  font-weight: 600;
+}
+
+.compte-infos__badge--succes {
+  background: var(--succes-pale);
+  color: var(--succes);
+}
+
+.compte-infos__badge--attente {
+  background: var(--safran-pale);
+  color: var(--safran-texte);
+}
+
+.compte-infos__badge--danger {
+  background: var(--danger-pale);
+  color: var(--danger);
+}

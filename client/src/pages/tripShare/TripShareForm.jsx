@@ -387,13 +387,11 @@ export default function TripShareForm({
               <span className="legende partage-form__optional">(aucune photo sur votre compte)</span>
             )}
           </label>
-<<<<<<< HEAD
           {!user?.avatarUrl && (
             <p className="legende partage-form__optional">
               Ajoutez une photo depuis <Link to="/mon-compte">Mon compte</Link>.
             </p>
           )}
-=======
 
           <label className="services-page__checkbox">
             <input
@@ -404,7 +402,6 @@ export default function TripShareForm({
             />
             Afficher le bouton Contacter sur WhatsApp
           </label>
->>>>>>> main
         </fieldset>
 
         <div className="partage-form__actions">

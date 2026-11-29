@@ -7,7 +7,6 @@ import AdminModerationPage from './pages/admin/AdminModerationPage.jsx'
 import AdminUsersPage from './pages/admin/AdminUsersPage.jsx'
 import AccountPage from './pages/account/AccountPage.jsx'
 import ChangePasswordPage from './pages/account/ChangePasswordPage.jsx'
-import ProfilePage from './pages/account/ProfilePage.jsx'
 import LoginPage from './pages/auth/LoginPage.jsx'
 import RegisterPage from './pages/auth/RegisterPage.jsx'
 import CrashTestPage from './pages/dev/CrashTestPage.jsx'
@@ -43,11 +42,7 @@ export default function App() {
           path="mon-compte"
           element={
             <ProtectedRoute>
-<<<<<<< HEAD
               <AccountPage />
-=======
-              <ProfilePage />
->>>>>>> main
             </ProtectedRoute>
           }
         />

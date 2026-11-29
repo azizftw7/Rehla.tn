@@ -67,14 +67,18 @@ describe('« Devenir prestataire » — Footer', () => {
     expect(becomeProvider(within(prestatairesColumn()))).toBeInTheDocument()
   })
 
-  it.each([
-    ['un prestataire', PROVIDER],
-    ['un admin', ADMIN],
-  ])('absent pour %s', (_label, user) => {
-    renderWithSession(<Footer />, { user })
+  it('absent pour un prestataire, qui garde « Espace prestataire »', () => {
+    renderWithSession(<Footer />, { user: PROVIDER })
     expect(becomeProvider()).not.toBeInTheDocument()
-    expect(within(prestatairesColumn()).getByRole('link', { name: 'Espace prestataire' }))
-      .toBeInTheDocument()
+    expect(
+      within(prestatairesColumn()).getByRole('link', { name: 'Espace prestataire' }),
+    ).toBeInTheDocument()
+  })
+
+  it('absent pour un admin (colonne Prestataires masquée)', () => {
+    renderWithSession(<Footer />, { user: ADMIN })
+    expect(becomeProvider()).not.toBeInTheDocument()
+    expect(screen.queryByRole('navigation', { name: 'Prestataires' })).not.toBeInTheDocument()
   })
 })
 

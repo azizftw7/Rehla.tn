@@ -156,6 +156,7 @@ describe('DestinationRecommendations (US3.6)', () => {
       'Résident',
       'Touriste',
     ])
+    expect(screen.getByRole('link', { name: 'Mon compte' })).toHaveAttribute('href', '/mon-compte')
     // Sans raison, la carte n'affiche pas de liste de pastilles.
     expect(
       screen.queryByRole('list', { name: 'Pourquoi cette suggestion' }),

@@ -1,5 +1,6 @@
 import { Sparkles } from 'lucide-react'
 import { useEffect, useState } from 'react'
+import { Link } from 'react-router-dom'
 import Button from '../../components/Button.jsx'
 import Icon from '../../components/Icon.jsx'
 import ServiceCard, { ServiceCardSkeleton } from '../../components/ServiceCard.jsx'
@@ -14,7 +15,8 @@ const SKELETONS = 3
 
 /**
  * Voyageur sans profil : choix rapide du profil (PUT /api/users/me), puis la session est relue
- * et les recommandations se recalculent (la clé de requête contient le profil).
+ * et les recommandations se recalculent (la clé de requête contient le profil). Lien vers
+ * « Mon compte » pour le modifier plus tard.
  */
 function ProfilePrompt() {
   const { refreshUser } = useAuth()
@@ -53,6 +55,9 @@ function ProfilePrompt() {
           </Button>
         ))}
       </div>
+      <p className="legende reco__prompt-link">
+        Vous pouvez aussi le modifier à tout moment dans <Link to="/mon-compte">Mon compte</Link>.
+      </p>
       {error && (
         <p className="reco__prompt-error legende" role="alert">
           {error}

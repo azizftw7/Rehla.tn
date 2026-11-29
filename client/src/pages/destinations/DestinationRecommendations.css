@@ -97,6 +97,16 @@
   gap: var(--space-2);
 }
 
+.reco__prompt-link {
+  margin: 0;
+  color: var(--encre-2);
+}
+
+.reco__prompt-link a {
+  color: var(--bleu);
+  font-weight: 600;
+}
+
 .reco__prompt-error {
   margin: 0;
   color: var(--danger);

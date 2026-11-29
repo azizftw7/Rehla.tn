@@ -17,7 +17,7 @@
   display: grid;
   gap: var(--space-4);
   padding: var(--space-5);
-  border: 1px solid var(--bordure);
+  border: 1px solid var(--trait);
   border-radius: var(--radius-lg);
   background: var(--surface);
 }
@@ -35,22 +35,22 @@
 .mes-offres__field label,
 .mes-offres__fieldset legend {
   font-weight: 600;
-  color: var(--encre-1);
+  color: var(--encre);
 }
 
 .mes-offres__input {
   width: 100%;
   padding: var(--space-2) var(--space-3);
-  border: 1px solid var(--bordure);
+  border: 1px solid var(--trait);
   border-radius: var(--radius-md);
-  background: var(--fond);
-  color: var(--encre-1);
+  background: var(--surface);
+  color: var(--encre);
   font: inherit;
 }
 
-.mes-offres__input:focus {
-  outline: 2px solid var(--bleu);
-  outline-offset: 1px;
+.mes-offres__input:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
 }
 
 .mes-offres__fieldset {
@@ -58,7 +58,7 @@
   gap: var(--space-3);
   margin: 0;
   padding: var(--space-3);
-  border: 1px solid var(--bordure);
+  border: 1px solid var(--trait);
   border-radius: var(--radius-md);
 }
 
@@ -106,7 +106,7 @@
 
 .mes-offres__filter {
   padding: var(--space-1) var(--space-3);
-  border: 1px solid var(--bordure);
+  border: 1px solid var(--trait);
   border-radius: var(--radius-full);
   background: var(--surface);
   color: var(--encre-2);
@@ -118,7 +118,7 @@
 .mes-offres__filter[aria-pressed='true'] {
   border-color: var(--bleu);
   background: var(--bleu);
-  color: var(--on-bleu, #fff);
+  color: var(--on-bleu);
 }
 
 .mes-offres__list {
@@ -136,7 +136,7 @@
   align-items: flex-start;
   gap: var(--space-4);
   padding: var(--space-4) var(--space-5);
-  border: 1px solid var(--bordure);
+  border: 1px solid var(--trait);
   border-radius: var(--radius-lg);
   background: var(--surface);
 }
@@ -156,27 +156,27 @@
 }
 
 .mes-offres__discount {
-  padding: 2px var(--space-2);
+  padding: calc(var(--space-1) / 2) var(--space-2);
   border-radius: var(--radius-full);
   background: var(--bougainvillier);
-  color: var(--on-bougainvillier, #fff);
+  color: var(--on-bougainvillier);
   font-weight: 700;
 }
 
 .mes-offres__status {
-  padding: 2px var(--space-2);
+  padding: calc(var(--space-1) / 2) var(--space-2);
   border-radius: var(--radius-full);
   font-weight: 600;
 }
 
 .mes-offres__status--active {
-  background: var(--vert-pale, #e6f4ea);
-  color: var(--vert-texte, #137333);
+  background: var(--succes-pale);
+  color: var(--succes);
 }
 
 .mes-offres__status--upcoming {
-  background: var(--safran-pale, #fef7e0);
-  color: var(--safran-texte, #b06000);
+  background: var(--safran-pale);
+  color: var(--safran-texte);
 }
 
 .mes-offres__status--expired {
@@ -206,6 +206,6 @@
 
 .mes-offres__field-error {
   margin: 0;
-  color: var(--erreur, #c5221f);
+  color: var(--danger);
   font-size: 0.875rem;
 }

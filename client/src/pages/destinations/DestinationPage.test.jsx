@@ -77,6 +77,10 @@ function mockApi({
   const queue = [...services]
   const transportsQueue = [...transports]
   const fetchMock = vi.fn((url) => {
+    // US3.6 : rien à recommander → la section reste masquée (testée à part).
+    if (url.includes('/recommandations')) {
+      return Promise.resolve(jsonResponse({ items: [], personalized: false, profile: null }))
+    }
     if (url.includes('/destinations/')) {
       return destination instanceof Error
         ? Promise.reject(destination)

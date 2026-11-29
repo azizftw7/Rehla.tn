@@ -6,6 +6,7 @@ import AdminDashboardPage from './pages/admin/AdminDashboardPage.jsx'
 import AdminModerationPage from './pages/admin/AdminModerationPage.jsx'
 import AdminUsersPage from './pages/admin/AdminUsersPage.jsx'
 import ChangePasswordPage from './pages/account/ChangePasswordPage.jsx'
+import ProfilePage from './pages/account/ProfilePage.jsx'
 import LoginPage from './pages/auth/LoginPage.jsx'
 import RegisterPage from './pages/auth/RegisterPage.jsx'
 import CrashTestPage from './pages/dev/CrashTestPage.jsx'
@@ -37,6 +38,14 @@ export default function App() {
         <Route path="offres" element={<OffersPage />} />
         <Route path="connexion" element={<LoginPage />} />
         <Route path="inscription" element={<RegisterPage />} />
+        <Route
+          path="mon-compte"
+          element={
+            <ProtectedRoute>
+              <ProfilePage />
+            </ProtectedRoute>
+          }
+        />
         <Route
           path="mon-compte/mot-de-passe"
           element={

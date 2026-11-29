@@ -102,13 +102,19 @@ export default function NavBar() {
           </ul>
           {user ? (
             <div className="navbar__actions">
-              <p className="navbar__user texte-s">
+              {/* Le nom mène à « Mon compte » (informations et profil). */}
+              <NavLink
+                to="/mon-compte"
+                end
+                className="navbar__user texte-s"
+                title={`${user.name} — mon compte`}
+                onClick={closeMenu}
+              >
                 <Icon icon={CircleUserRound} size={20} />
                 <span className="visually-hidden">Connecté en tant que </span>
-                <span className="navbar__user-name" title={user.name}>
-                  {user.name}
-                </span>
-              </p>
+                <span className="navbar__user-name">{user.name}</span>
+                <span className="visually-hidden"> — mon compte</span>
+              </NavLink>
               {user.role === 'prestataire' &&
                 (isApprovedProvider(user) ? (
                   <Button

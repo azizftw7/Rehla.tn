@@ -62,11 +62,16 @@ export default function ProviderOffersPage() {
   const [statusFilter, setStatusFilter] = useState('')
   const [reload, setReload] = useState(0)
 
-  const [offersState, setOffersState] = useState({
-    loading: true,
-    items: [],
-    error: null,
-  })
+  // État de la liste dérivé de la requête : « en chargement » tant que la réponse
+  // ne correspond pas aux filtres actuels (pas de setState direct dans l'effet).
+  const [offersResponse, setOffersResponse] = useState({ fetchedKey: null, items: [], error: null })
+  const offersKey = JSON.stringify({ statusFilter, reload })
+  const offersLoading = offersResponse.fetchedKey !== offersKey
+  const offersState = {
+    loading: offersLoading,
+    items: offersResponse.items,
+    error: offersLoading ? null : offersResponse.error,
+  }
 
   const [form, setForm] = useState(EMPTY_FORM)
   const [editingId, setEditingId] = useState(null)
@@ -96,15 +101,16 @@ export default function ProviderOffersPage() {
 
   useEffect(() => {
     const controller = new AbortController()
-    setOffersState((prev) => ({ ...prev, loading: true, error: null }))
     fetchMyOffers({ page: 1, limit: 50, status: statusFilter || undefined }, { signal: controller.signal })
-      .then((res) => setOffersState({ loading: false, items: res.items ?? [], error: null }))
+      .then((res) =>
+        setOffersResponse({ fetchedKey: offersKey, items: res.items ?? [], error: null }),
+      )
       .catch((err) => {
         if (err.name === 'AbortError') return
-        setOffersState({ loading: false, items: [], error: err.message })
+        setOffersResponse({ fetchedKey: offersKey, items: [], error: err.message })
       })
     return () => controller.abort()
-  }, [statusFilter, reload])
+  }, [offersKey, statusFilter])
 
   const resetForm = (defaultServiceId = services[0]?._id || '') => {
     setEditingId(null)

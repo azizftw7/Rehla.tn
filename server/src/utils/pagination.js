@@ -31,9 +31,6 @@ export async function paginate(
     query = query.populate(populate);
   }
 
-  const [items, total] = await Promise.all([
-    query,
-    Model.countDocuments(filter),
-  ]);
+  const [items, total] = await Promise.all([query, Model.countDocuments(filter)]);
   return { items, total, page, pages: Math.ceil(total / limit) };
 }

@@ -583,15 +583,15 @@ export const offers = [
     service: 'tozeur-restaurant',
     title: 'Menu découverte à prix réduit',
     discountedPrice: 28,
-    startDate: '2026-11-01',
-    endDate: '2026-12-31',
+    startDate: daysFromNow(-28),
+    endDate: daysFromNow(32),
   },
   {
     service: 'sbs-activite',
     title: 'Atelier en famille : -10 %',
     discountPercent: 10,
-    startDate: '2026-11-15',
-    endDate: '2027-01-15',
+    startDate: daysFromNow(-14),
+    endDate: daysFromNow(47),
   },
 ];
 

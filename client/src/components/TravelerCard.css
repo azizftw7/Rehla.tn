@@ -1,4 +1,4 @@
-/* Carte voyageur (US5.3, US5.4) : même style que la carte d'exemple de l'accueil (.annonce). */
+/* Carte voyageur (US5.3, US5.4, US5.5) : même style que la carte d'exemple de l'accueil (.annonce). */
 .traveler-card {
   display: grid;
   align-content: start;
@@ -27,26 +27,6 @@
   display: flex;
   align-items: center;
   gap: var(--space-3);
-}
-
-.traveler-card__avatar {
-  display: grid;
-  flex: none;
-  place-items: center;
-  width: 48px;
-  height: 56px;
-  overflow: hidden;
-  background: var(--bougainvillier);
-  color: var(--on-bougainvillier);
-  font-family: var(--font-display);
-  font-size: 20px;
-  font-weight: 700;
-}
-
-.traveler-card__avatar img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
 }
 
 .traveler-card__who {
@@ -129,9 +109,41 @@
   font-weight: 500;
 }
 
+.traveler-card__contact {
+  margin-top: auto;
+  padding-top: var(--space-2);
+  border-top: 1px solid var(--trait);
+}
+
+.traveler-card__whatsapp {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  width: 100%;
+  min-height: 40px;
+  padding: var(--space-2) var(--space-4);
+  border-radius: var(--radius-full);
+  background: var(--succes);
+  color: var(--on-accent, #ffffff);
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: none;
+  transition: opacity var(--duree-base) var(--ease-sortie);
+}
+
+.traveler-card__whatsapp:hover {
+  opacity: 0.9;
+}
+
+.traveler-card__no-contact {
+  color: var(--encre-2);
+}
+
 @media (prefers-reduced-motion: reduce) {
   .traveler-card,
-  .traveler-card:hover {
+  .traveler-card:hover,
+  .traveler-card__whatsapp {
     transform: none;
     transition: none;
   }

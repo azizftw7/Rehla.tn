@@ -5,6 +5,7 @@ import RequireApprovedProvider from './components/RequireApprovedProvider.jsx'
 import AdminDashboardPage from './pages/admin/AdminDashboardPage.jsx'
 import AdminModerationPage from './pages/admin/AdminModerationPage.jsx'
 import AdminUsersPage from './pages/admin/AdminUsersPage.jsx'
+import AccountPage from './pages/account/AccountPage.jsx'
 import ChangePasswordPage from './pages/account/ChangePasswordPage.jsx'
 import LoginPage from './pages/auth/LoginPage.jsx'
 import RegisterPage from './pages/auth/RegisterPage.jsx'
@@ -14,9 +15,11 @@ import DestinationsPage from './pages/destinations/DestinationsPage.jsx'
 import HomePage from './pages/home/HomePage.jsx'
 import NotFoundPage from './pages/NotFoundPage.jsx'
 import FavoritesPage from './pages/favorites/FavoritesPage.jsx'
+import OffersPage from './pages/offers/OffersPage.jsx'
 import EditServicePage from './pages/provider/EditServicePage.jsx'
 import MyServicesPage from './pages/provider/MyServicesPage.jsx'
 import NewServicePage from './pages/provider/NewServicePage.jsx'
+import ProviderOffersPage from './pages/provider/ProviderOffersPage.jsx'
 import ProviderPendingPage from './pages/provider/ProviderPendingPage.jsx'
 import ProviderReviewsPage from './pages/provider/ProviderReviewsPage.jsx'
 import ServiceDetailPage from './pages/services/ServiceDetailPage.jsx'
@@ -32,8 +35,17 @@ export default function App() {
         <Route path="destinations/:slug" element={<DestinationPage />} />
         <Route path="services" element={<ServicesPage />} />
         <Route path="services/:id" element={<ServiceDetailPage />} />
+        <Route path="offres" element={<OffersPage />} />
         <Route path="connexion" element={<LoginPage />} />
         <Route path="inscription" element={<RegisterPage />} />
+        <Route
+          path="mon-compte"
+          element={
+            <ProtectedRoute>
+              <AccountPage />
+            </ProtectedRoute>
+          }
+        />
         <Route
           path="mon-compte/mot-de-passe"
           element={
@@ -57,6 +69,7 @@ export default function App() {
             <Route path="prestataire/services" element={<MyServicesPage />} />
             <Route path="prestataire/services/nouveau" element={<NewServicePage />} />
             <Route path="prestataire/services/:id/modifier" element={<EditServicePage />} />
+            <Route path="prestataire/offres" element={<ProviderOffersPage />} />
             <Route path="prestataire/avis" element={<ProviderReviewsPage />} />
           </Route>
         </Route>

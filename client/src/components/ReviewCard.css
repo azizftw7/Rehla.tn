@@ -16,18 +16,6 @@
   gap: var(--space-3);
 }
 
-.review-card__avatar {
-  display: grid;
-  flex-shrink: 0;
-  place-items: center;
-  width: 40px;
-  height: 48px;
-  background: var(--bleu-pale);
-  color: var(--bleu);
-  font-family: var(--font-display);
-  font-weight: 600;
-}
-
 .review-card__author {
   display: grid;
   flex: 1;

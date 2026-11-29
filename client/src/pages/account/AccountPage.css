@@ -1,0 +1,180 @@
+/* Page « Mon compte » (US1.6). Mobile d'abord ; 1024px = --bp-lg.
+   En-tête : classes du catalogue (.services-page__…) ; champs : classes des pages
+   Connexion / Inscription (.auth-form…). */
+
+.compte-page__intro {
+  color: var(--encre-2);
+}
+
+.compte-page__grid {
+  display: grid;
+  gap: var(--space-6);
+  align-items: start;
+}
+
+.compte-page__aside {
+  display: grid;
+  gap: var(--space-6);
+}
+
+.compte-card {
+  display: grid;
+  gap: var(--space-4);
+  min-width: 0;
+  padding: var(--space-6) var(--space-5);
+  border: 1px solid var(--trait);
+  border-radius: var(--radius-xl);
+  background: var(--surface);
+  box-shadow: var(--shadow-md);
+}
+
+.compte-card__title {
+  margin: 0;
+}
+
+.compte-card__hint {
+  margin: 0;
+  color: var(--encre-2);
+}
+
+.compte-card__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+/* Bouton « Retirer » : variante ghost teintée « danger ». */
+.compte-card__danger.btn--ghost {
+  color: var(--danger);
+}
+
+.compte-card__danger.btn--ghost:hover:not(:disabled) {
+  background: var(--danger-pale);
+}
+
+.compte-card__status:empty {
+  display: none;
+}
+
+.compte-card__success {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+  margin: 0;
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid color-mix(in srgb, var(--succes) 35%, transparent);
+  border-radius: var(--radius-md);
+  background: var(--succes-pale);
+  color: var(--encre);
+}
+
+.compte-card__success svg {
+  flex-shrink: 0;
+  margin-top: 1px;
+  color: var(--succes);
+}
+
+/* ---------- Photo de profil ---------- */
+
+.compte-photo__preview {
+  position: relative;
+  justify-self: center;
+  display: grid;
+}
+
+/* Pendant l'envoi, la photo actuelle est voilée. */
+.compte-photo__preview[aria-busy='true'] .avatar {
+  opacity: 0.45;
+  transition: opacity var(--duree-base) var(--ease-standard);
+}
+
+.compte-photo__loading {
+  position: absolute;
+  bottom: var(--space-4);
+  left: 50%;
+  transform: translateX(-50%);
+  white-space: nowrap;
+  padding: var(--space-1) var(--space-3);
+  border-radius: var(--radius-full);
+  background: var(--surface);
+  color: var(--encre);
+  font-weight: 600;
+  box-shadow: var(--shadow-sm);
+}
+
+.compte-photo__empty {
+  margin: 0;
+  text-align: center;
+  color: var(--encre-2);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .compte-photo__preview[aria-busy='true'] .avatar {
+    transition: none;
+  }
+}
+
+/* Tablette (768px = --bp-md) */
+@media (min-width: 768px) {
+  .compte-card {
+    padding: var(--space-8);
+  }
+}
+
+/* Ordinateur (1024px = --bp-lg) : photo et mot de passe à gauche, informations à droite. */
+@media (min-width: 1024px) {
+  .compte-page__grid {
+    grid-template-columns: minmax(300px, 1fr) minmax(0, 2fr);
+  }
+}
+
+/* ---------- Validation du compte prestataire (affichée, non modifiable) ---------- */
+
+.compte-infos__facts {
+  display: grid;
+  gap: var(--space-4);
+  margin: 0;
+  padding: var(--space-4);
+  border-radius: var(--radius-md);
+  background: var(--surface-alt);
+}
+
+.compte-infos__fact {
+  display: grid;
+  gap: var(--space-1);
+}
+
+.compte-infos__fact dt {
+  color: var(--encre);
+}
+
+.compte-infos__fact dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.compte-infos__note {
+  color: var(--encre-2);
+}
+
+.compte-infos__badge {
+  display: inline-flex;
+  padding: calc(var(--space-1) / 2) var(--space-2);
+  border-radius: var(--radius-full);
+  font-weight: 600;
+}
+
+.compte-infos__badge--succes {
+  background: var(--succes-pale);
+  color: var(--succes);
+}
+
+.compte-infos__badge--attente {
+  background: var(--safran-pale);
+  color: var(--safran-texte);
+}
+
+.compte-infos__badge--danger {
+  background: var(--danger-pale);
+  color: var(--danger);
+}

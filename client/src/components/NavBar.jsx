@@ -1,10 +1,11 @@
-import { CircleUserRound, KeyRound, LogOut, Menu, Moon, ShieldCheck, Store, Sun, X } from 'lucide-react'
+import { KeyRound, LogOut, Menu, Moon, ShieldCheck, Store, Sun, X } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { NavLink, useLocation } from 'react-router-dom'
 import { useAuth } from '../hooks/useAuth.js'
 import { useTheme } from '../hooks/useTheme.js'
 import { fetchAdminStats, onAdminChange } from '../lib/adminApi.js'
 import { canBecomeProvider, isApprovedProvider } from '../lib/providerApproval.js'
+import Avatar from './Avatar.jsx'
 import Button from './Button.jsx'
 import Icon from './Icon.jsx'
 import Logo from './Logo.jsx'
@@ -13,6 +14,7 @@ import './NavBar.css'
 const NAV_LINKS = [
   { to: '/destinations', label: 'Destinations' },
   { to: '/services', label: 'Services' },
+  { to: '/offres', label: 'Offres' },
   // US5.3 : pour les visiteurs (invités à se connecter) et les voyageurs seulement.
   { to: '/partage', label: 'Partage de voyage', travelersOnly: true },
 ]
@@ -101,13 +103,19 @@ export default function NavBar() {
           </ul>
           {user ? (
             <div className="navbar__actions">
-              <p className="navbar__user texte-s">
-                <Icon icon={CircleUserRound} size={20} />
+              {/* Le nom mène à « Mon compte » ; US1.6 : photo de profil, sinon l'initiale. */}
+              <NavLink
+                to="/mon-compte"
+                end
+                className="navbar__user texte-s"
+                title={`${user.name} — mon compte`}
+                onClick={closeMenu}
+              >
+                <Avatar name={user.name} src={user.avatarUrl} size="xs" />
                 <span className="visually-hidden">Connecté en tant que </span>
-                <span className="navbar__user-name" title={user.name}>
-                  {user.name}
-                </span>
-              </p>
+                <span className="navbar__user-name">{user.name}</span>
+                <span className="visually-hidden"> — mon compte</span>
+              </NavLink>
               {user.role === 'prestataire' &&
                 (isApprovedProvider(user) ? (
                   <Button

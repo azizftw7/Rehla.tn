@@ -1,0 +1,123 @@
+/* ---------- US3.6 : recommandations d'une destination ---------- */
+
+.reco {
+  display: grid;
+  gap: var(--space-4);
+  margin-bottom: var(--space-8);
+}
+
+.reco__head {
+  display: grid;
+  gap: var(--space-1);
+  max-width: 60ch;
+}
+
+.reco__surtitre {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--bougainvillier);
+  text-transform: uppercase;
+}
+
+.reco__intro {
+  color: var(--encre-2);
+}
+
+/* Mobile : rangée qui défile horizontalement, une carte et demie visible. */
+.reco__list {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(260px, 80%);
+  gap: var(--space-4);
+  margin: 0;
+  /* Marge intérieure : le soulèvement et l'ombre des cartes au survol ne sont pas coupés. */
+  padding: var(--space-2) var(--space-1) var(--space-4);
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scroll-padding-inline: var(--space-1);
+  list-style: none;
+}
+
+.reco__item {
+  display: grid;
+  scroll-snap-align: start;
+}
+
+/* Tablette (768px = --bp-md) : grille de deux colonnes, plus de défilement. */
+@media (min-width: 768px) {
+  .reco__list {
+    grid-auto-flow: row;
+    grid-auto-columns: auto;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    overflow-x: visible;
+    scroll-snap-type: none;
+  }
+}
+
+/* Ordinateur (1024px = --bp-lg) : trois colonnes. */
+@media (min-width: 1024px) {
+  .reco__list {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+/* Raisons du choix, en pastilles sous la carte. */
+.reco__reasons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.reco__reason {
+  padding: calc(var(--space-1) / 2) var(--space-2);
+  border-radius: var(--radius-full);
+  background: var(--lagune-pale);
+  color: var(--lagune);
+  font-weight: 600;
+}
+
+/* Voyageur sans profil renseigné. */
+.reco__prompt {
+  display: grid;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  border: 1px solid var(--trait);
+  border-radius: var(--radius-md);
+  background: var(--bleu-pale);
+}
+
+.reco__prompt-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.reco__prompt-link {
+  margin: 0;
+  color: var(--encre-2);
+}
+
+.reco__prompt-link a {
+  color: var(--bleu);
+  font-weight: 600;
+}
+
+.reco__prompt-error {
+  margin: 0;
+  color: var(--danger);
+}
+
+.reco__state {
+  display: grid;
+  justify-items: start;
+  gap: var(--space-3);
+  padding: var(--space-6);
+  border: 1px solid var(--trait);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+}

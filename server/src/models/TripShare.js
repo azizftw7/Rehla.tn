@@ -4,7 +4,7 @@ const ONE_DAY_MS = 24 * 60 * 60 * 1000;
 
 /**
  * Champs du voyageur qu'on peut afficher sur un partage de déplacement.
- * Ne jamais y ajouter l'e-mail ni le téléphone.
+ * Ne jamais y ajouter l'e-mail ni le téléphone du compte (le contact WhatsApp est géré sur le partage).
  */
 export const TRIP_SHARE_PUBLIC_USER_FIELDS = 'name profile avatarUrl';
 
@@ -26,11 +26,13 @@ const tripShareSchema = new Schema(
     // Informations que le voyageur choisit de montrer (masquées par défaut sauf le profil).
     city: { type: String, trim: true, maxlength: 80 },
     languages: { type: [String], default: undefined },
+    whatsapp: { type: String, trim: true, maxlength: 20 },
     visible: {
       profile: { type: Boolean, default: true },
       city: { type: Boolean, default: false },
       languages: { type: Boolean, default: false },
       photo: { type: Boolean, default: false },
+      whatsapp: { type: Boolean, default: false },
     },
     // Fin du jour de retour : MongoDB supprime le document après cette date (index TTL).
     expiresAt: { type: Date },

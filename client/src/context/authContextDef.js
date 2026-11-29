@@ -14,5 +14,6 @@ export const AuthContext = createContext({
   loading: false,
   login: missingProvider,
   register: missingProvider,
+  updateUser: () => {},
   logout: () => {},
 })

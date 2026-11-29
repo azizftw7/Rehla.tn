@@ -1,4 +1,5 @@
 import { Destination, Offer, Service } from '../models/index.js';
+import { activeOfferFilter, activeOffersByService } from '../utils/activeOffers.js';
 import { ApiError } from '../utils/ApiError.js';
 import { paginate } from '../utils/pagination.js';
 import { escapeRegex, normalizeText } from '../utils/text.js';
@@ -27,9 +28,9 @@ const capitalize = (value) => value.charAt(0).toLocaleUpperCase('fr') + value.sl
 const OBJECT_ID_REGEX = /^[0-9a-fA-F]{24}$/;
 
 /**
- * Un filtre propre à un type (type d'hébergement, catégorie d'activité, période…) ne restreint
- * que ce type : avec « hébergements + restaurants » et le type « dar », on voit les dars et
- * tous les restaurants (US2.3).
+- Un filtre propre à un type (type d'hébergement, catégorie d'activité, période…) ne restreint
+- que ce type : avec « hébergements + restaurants » et le type « dar », on voit les dars et
+- tous les restaurants (US2.3).
  */
 function onlyForType(serviceType, criteria) {
   return { $or: [{ type: { $ne: serviceType } }, { type: serviceType, ...criteria }] };
@@ -56,8 +57,8 @@ function eventCriteria({ eventType, from, to }) {
 }
 
 /**
- * GET /api/services?type=|types=a,b&destination=&search=&cuisine=&activityCategory=
- *   &accommodationType=&eventType=&from=&to=&free=&maxPrice=&minRating=&language=&page=&limit=
+- GET /api/services?type=|types=a,b&destination=&search=&cuisine=&activityCategory=
+-   &accommodationType=&eventType=&from=&to=&free=&hasOffer=&maxPrice=&minRating=&language=&page=&limit=
  */
 export async function listServices(req, res) {
   const {
@@ -72,6 +73,7 @@ export async function listServices(req, res) {
     from,
     to,
     free,
+    hasOffer,
     maxPrice,
     minRating,
     language,
@@ -148,6 +150,12 @@ export async function listServices(req, res) {
     filter.ratingAverage = { $gte: minRating };
   }
 
+  const now = new Date();
+  if (hasOffer === true) {
+    const promoServiceIds = await Offer.distinct('service', activeOfferFilter(now));
+    conditions.push({ _id: { $in: promoServiceIds } });
+  }
+
   if (conditions.length > 0) {
     filter.$and = conditions;
   }
@@ -163,12 +171,24 @@ export async function listServices(req, res) {
     populate: { path: 'destination', select: 'name slug region' },
   });
 
-  res.json(result);
+  // US5.2 : associer l'offre active principale à chaque service affiché.
+  const offerByService = await activeOffersByService(
+    result.items.map((item) => item._id),
+    now,
+  );
+
+  res.json({
+    ...result,
+    items: result.items.map((item) => {
+      const doc = item.toObject ? item.toObject() : item;
+      return { ...doc, activeOffer: offerByService.get(String(doc._id)) ?? null };
+    }),
+  });
 }
 
 /**
- * GET /api/services/languages (public, US4.2) : langues parlées par les guides visibles,
- * sans doublon (« français » et « Français » ne comptent qu'une fois), triées. → { languages }
+- GET /api/services/languages (public, US4.2) : langues parlées par les guides visibles,
+- sans doublon (« français » et « Français » ne comptent qu'une fois), triées. → { languages }
  */
 export async function listGuideLanguages(_req, res) {
   const values = await Service.distinct('languages', { type: 'guide', hidden: false });

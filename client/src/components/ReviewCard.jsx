@@ -1,13 +1,14 @@
 import { MessageSquareReply } from 'lucide-react'
 import { getProfileLabel } from '../data/travelerProfiles.js'
 import { formatReviewDate, isEdited } from '../lib/reviewsApi.js'
+import Avatar from './Avatar.jsx'
 import Icon from './Icon.jsx'
 import StarRating from './StarRating.jsx'
 import './ReviewCard.css'
 
 /**
- * Un avis (US3.5) : auteur (prénom et initiale, profil), date, note, commentaire,
- * et la réponse du prestataire s'il y en a une (US6.4).
+ * Un avis (US3.5) : auteur (photo ou initiale, prénom et initiale du nom, profil), date, note,
+ * commentaire, et la réponse du prestataire s'il y en a une (US6.4).
  * - actions : boutons affichés en bas (son avis, ou « Répondre » pour le prestataire)
  * - replyActions : boutons affichés dans le bloc de la réponse (modifier, supprimer)
  * - hideReply : masque la réponse (pendant sa modification, le formulaire la remplace)
@@ -30,9 +31,7 @@ export default function ReviewCard({
   return (
     <article className="review-card">
       <header className="review-card__head">
-        <span className="review-card__avatar arche" aria-hidden="true">
-          {name.charAt(0).toUpperCase()}
-        </span>
+        <Avatar name={name} src={author?.avatarUrl} size="sm" />
         <div className="review-card__author">
           <Heading className="titre-4 review-card__name">{name}</Heading>
           <p className="legende review-card__meta">

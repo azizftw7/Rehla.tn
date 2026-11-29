@@ -28,7 +28,7 @@ const shareBody = (overrides = {}) => ({
   message: 'Quelqu’un pour partager un louage depuis Tunis ?',
   city: 'Tunis',
   languages: ['Français', 'Arabe'],
-  visible: { profile: true, city: true, languages: true, photo: false },
+  visible: { profile: true, city: true, languages: true, photo: false, whatsapp: false },
   ...overrides,
 });
 
@@ -67,7 +67,7 @@ describe('US5.3 — POST /api/trip-shares', () => {
       expiresAt: utc(day(17)).toISOString(),
       city: 'Tunis',
       languages: ['Français', 'Arabe'],
-      visible: { profile: true, city: true, languages: true, photo: false },
+      visible: { profile: true, city: true, languages: true, photo: false, whatsapp: false },
       travelersCount: 0,
     });
   });
@@ -84,6 +84,7 @@ describe('US5.3 — POST /api/trip-shares', () => {
       city: false,
       languages: false,
       photo: false,
+      whatsapp: false,
     });
   });
 
@@ -271,7 +272,7 @@ describe('US5.4 — GET /api/trip-shares/:id/co-voyageurs', () => {
         message: 'Kayak à plusieurs ?',
         city: 'Sfax',
         languages: ['Arabe', 'Anglais'],
-        visible: { profile: true, city: true, languages: true, photo: true },
+        visible: { profile: true, city: true, languages: true, photo: true, whatsapp: false },
       },
       // Sofia : 1 jour en commun (16), profil caché, ville et langues cachées.
       {
@@ -281,7 +282,7 @@ describe('US5.4 — GET /api/trip-shares/:id/co-voyageurs', () => {
         endDate: utc(day(18)),
         city: 'Milan',
         languages: ['Italien'],
-        visible: { profile: false, city: false, languages: false, photo: false },
+        visible: { profile: false, city: false, languages: false, photo: false, whatsapp: false },
       },
       // Mehdi : autre destination, puis dates sans chevauchement à Djerba.
       { user: mehdi._id, destination: tozeur._id, startDate: utc(day(10)), endDate: utc(day(16)) },
@@ -387,6 +388,105 @@ describe('US5.4 — GET /api/trip-shares/:id/co-voyageurs', () => {
 
     expect((await request(app).get(coUrl())).status).toBe(401);
     expect((await request(app).get(coUrl()).set(authHeader(admin))).status).toBe(403);
+  });
+});
+
+describe('US5.5 — Contact WhatsApp sur les partages', () => {
+  it('valide le numéro WhatsApp au format international et refuse la case cochée sans numéro (400)', async () => {
+    const invalidNumbers = ['20123456', '+012345678', '+21612', '+216123456789012345', '+216 abc'];
+    for (const whatsapp of invalidNumbers) {
+      const res = await request(app)
+        .post('/api/trip-shares')
+        .set(authHeader(amel))
+        .send(shareBody({ whatsapp }));
+      expect(res.status, whatsapp).toBe(400);
+      expect(res.body.details).toContainEqual({
+        field: 'whatsapp',
+        message: 'Indiquez un numéro WhatsApp au format international (ex. +216 20 000 000).',
+      });
+    }
+
+    const missingNumber = await request(app)
+      .post('/api/trip-shares')
+      .set(authHeader(amel))
+      .send(
+        shareBody({
+          visible: { profile: true, city: false, languages: false, photo: false, whatsapp: true },
+        }),
+      );
+    expect(missingNumber.status).toBe(400);
+    expect(missingNumber.body.details).toContainEqual({
+      field: 'whatsapp',
+      message:
+        'Indiquez votre numéro WhatsApp, ou décochez « Afficher le bouton Contacter sur WhatsApp ».',
+    });
+  });
+
+  it('retire les espaces et conserve le numéro WhatsApp pour le propriétaire (POST et GET /me)', async () => {
+    const created = await request(app)
+      .post('/api/trip-shares')
+      .set(authHeader(amel))
+      .send(
+        shareBody({
+          whatsapp: '+216 20 123 456',
+          visible: { profile: true, city: false, languages: false, photo: false, whatsapp: true },
+        }),
+      );
+    expect(created.status).toBe(201);
+    expect(created.body.tripShare.whatsapp).toBe('+21620123456');
+    expect(created.body.tripShare.visible.whatsapp).toBe(true);
+
+    const mine = await request(app).get('/api/trip-shares/me').set(authHeader(amel));
+    expect(mine.status).toBe(200);
+    expect(mine.body.items[0].whatsapp).toBe('+21620123456');
+    expect(mine.body.items[0].visible.whatsapp).toBe(true);
+  });
+
+  it('construit whatsappUrl seulement si visible.whatsapp est vrai et ne fuit jamais le numéro brut', async () => {
+    const amelShare = await TripShare.create({
+      user: amel._id,
+      destination: djerba._id,
+      startDate: utc(day(10)),
+      endDate: utc(day(16)),
+    });
+    await TripShare.create([
+      {
+        user: karim._id,
+        destination: djerba._id,
+        startDate: utc(day(12)),
+        endDate: utc(day(20)),
+        whatsapp: '+21620111222',
+        visible: { profile: true, city: false, languages: false, photo: false, whatsapp: true },
+      },
+      {
+        user: sofia._id,
+        destination: djerba._id,
+        startDate: utc(day(14)),
+        endDate: utc(day(18)),
+        whatsapp: '+39300999888',
+        visible: { profile: true, city: false, languages: false, photo: false, whatsapp: false },
+      },
+    ]);
+
+    const res = await request(app)
+      .get(`/api/trip-shares/${amelShare._id}/co-voyageurs`)
+      .set(authHeader(amel));
+
+    expect(res.status).toBe(200);
+    const [karimCard, sofiaCard] = res.body.items;
+
+    expect(karimCard.whatsapp).toBeUndefined();
+    expect(karimCard.whatsappUrl).toMatch(/^https:\/\/wa\.me\/21620111222\?text=/);
+    const decoded = decodeURIComponent(karimCard.whatsappUrl.split('?text=')[1]);
+    expect(decoded).toContain('Bonjour, je vous ai trouvé sur Rehla.tn : je serai aussi à Djerba du ');
+
+    expect(sofiaCard.whatsapp).toBeUndefined();
+    expect(sofiaCard.whatsappUrl).toBeUndefined();
+
+    const rawBody = JSON.stringify(res.body);
+    expect(rawBody).not.toContain('+21620111222');
+    expect(rawBody).not.toContain('+39300999888');
+    expect(rawBody).not.toContain('39300999888');
   });
 });
 

@@ -1,11 +1,6 @@
-import { Favorite, Service } from '../models/index.js';
+import { Favorite, Service, SERVICE_CARD_FIELDS } from '../models/index.js';
 import { ApiError } from '../utils/ApiError.js';
 import { paginate } from '../utils/pagination.js';
-
-// Champs d'un service affichés sur la page « Mes favoris » (comme sur ServiceCard).
-const SERVICE_FIELDS =
-  'type name description destination photos price free cuisine activityCategory ' +
-  'accommodationType event languages ratingAverage ratingCount';
 
 /**
  * Services favoris de l'utilisateur encore visibles : un service masqué par son prestataire
@@ -31,7 +26,7 @@ export async function listFavorites(req, res) {
       sort: { createdAt: -1, _id: -1 },
       populate: {
         path: 'service',
-        select: SERVICE_FIELDS,
+        select: SERVICE_CARD_FIELDS,
         populate: { path: 'destination', select: 'name slug region' },
       },
     },

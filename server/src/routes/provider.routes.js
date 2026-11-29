@@ -1,5 +1,11 @@
 import { Router } from 'express';
 import {
+  createOffer,
+  deleteOffer,
+  listOwnOffers,
+  updateOffer,
+} from '../controllers/offers.controller.js';
+import {
   createService,
   deleteService,
   getOwnService,
@@ -15,6 +21,12 @@ import {
 } from '../controllers/reviews.controller.js';
 import { uploadPhotos } from '../middlewares/upload.js';
 import { validate } from '../middlewares/validate.js';
+import {
+  createOfferSchema,
+  offerIdSchema,
+  providerOffersQuerySchema,
+  updateOfferSchema,
+} from '../validators/offers.validators.js';
 import {
   createServiceSchema,
   providerServicesQuerySchema,
@@ -53,6 +65,13 @@ router.patch(
   setServiceVisibility,
 );
 router.delete('/services/:id', validate(byId), deleteService);
+
+// Offres promotionnelles temporaires du prestataire (US6.3).
+const byOfferId = { params: offerIdSchema };
+router.get('/offers', validate({ query: providerOffersQuerySchema }), listOwnOffers);
+router.post('/offers', validate({ body: createOfferSchema }), createOffer);
+router.put('/offers/:id', validate({ ...byOfferId, body: updateOfferSchema }), updateOffer);
+router.delete('/offers/:id', validate(byOfferId), deleteOffer);
 
 // Avis reçus sur ses services et réponse du prestataire (US6.4) : une seule réponse par avis.
 const byReviewId = { params: reviewIdSchema };

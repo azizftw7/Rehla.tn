@@ -11,7 +11,7 @@ import {
 import { ApiError } from '../utils/ApiError.js';
 import { paginate } from '../utils/pagination.js';
 import { escapeRegex } from '../utils/text.js';
-import { deleteImages } from '../utils/upload.js';
+import { deleteAvatarImage, deleteImages } from '../utils/upload.js';
 
 const USER_NOT_FOUND = 'Utilisateur introuvable.';
 
@@ -159,6 +159,7 @@ export async function deleteUser(req, res) {
   await Promise.all(reviewedServices.map((id) => Review.updateServiceRating(id)));
   await user.deleteOne();
   await deleteImages(services.flatMap((service) => service.photos));
+  await deleteAvatarImage(user.avatarUrl);
 
   res.status(204).end();
 }

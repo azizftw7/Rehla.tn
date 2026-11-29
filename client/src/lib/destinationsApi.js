@@ -22,6 +22,16 @@ export function fetchDestinationBySlug(slug, options = {}) {
 }
 
 /**
+ * GET /api/destinations/:slug/recommandations?limit= (US3.6)
+ * Public ; personnalisé si un voyageur est connecté (le token est envoyé par apiGet).
+ * → { items: [{ service, reasons }], personalized, profile }
+ */
+export function fetchRecommendations(slug, { limit } = {}, options = {}) {
+  const query = limit ? `?limit=${encodeURIComponent(limit)}` : ''
+  return apiGet(`/destinations/${encodeURIComponent(slug)}/recommandations${query}`, options)
+}
+
+/**
  * Convertit un Point GeoJSON ({ coordinates: [longitude, latitude] }) en [latitude, longitude]
  * pour Leaflet. Renvoie null si les coordonnées sont absentes ou invalides.
  */

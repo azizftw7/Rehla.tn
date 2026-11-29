@@ -24,7 +24,7 @@ describe('Consultation publique des offres et promotions (US5.2)', () => {
 
     destMahdia = await Destination.create({
       name: 'Mahdia',
-      region: 'Sahel',
+      region: 'Mahdia',
       description: 'Ville côtière tunisienne.',
       location: point(11.0622, 35.5047),
     });

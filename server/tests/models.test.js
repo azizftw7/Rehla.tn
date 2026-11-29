@@ -9,6 +9,7 @@ import {
   TripShare,
   User,
 } from '../src/models/index.js';
+import { GOVERNORATES } from '../src/data/governorates.js';
 
 const point = (lng, lat) => ({ type: 'Point', coordinates: [lng, lat] });
 
@@ -91,7 +92,7 @@ describe('Destination', () => {
   });
 
   it('refuse des coordonnées hors limites', async () => {
-    const destination = new Destination({ name: 'X', region: 'Y', location: point(10, 120) });
+    const destination = new Destination({ name: 'X', region: 'Tunis', location: point(10, 120) });
 
     await expect(destination.validate()).rejects.toThrow(/Coordonnées invalides/);
   });
@@ -100,6 +101,24 @@ describe('Destination', () => {
     const indexes = await Destination.collection.indexes();
 
     expect(indexes.some((index) => index.key.location === '2dsphere')).toBe(true);
+  });
+
+  it('US2.4 — refuse une région qui n’est pas un des 24 gouvernorats', async () => {
+    const unknown = new Destination({ name: 'X', region: 'Sahel', location: point(10, 35) });
+    const missing = new Destination({ name: 'X', location: point(10, 35) });
+
+    const error = await unknown.validate().catch((err) => err);
+    expect(error.errors.region.message).toBe(
+      '« Sahel » n’est pas un gouvernorat de Tunisie : choisissez un des 24 gouvernorats.',
+    );
+    await expect(missing.validate()).rejects.toThrow('Le gouvernorat est obligatoire.');
+  });
+
+  it('US2.4 — accepte chacun des 24 gouvernorats', async () => {
+    for (const { name, coordinates } of GOVERNORATES) {
+      const destination = new Destination({ name, region: name, location: point(...coordinates) });
+      await expect(destination.validate()).resolves.toBeUndefined();
+    }
   });
 });
 

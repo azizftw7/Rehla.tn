@@ -6,6 +6,11 @@ import Icon from '../../components/Icon.jsx'
 import { ACCOMMODATION_TYPES } from '../../data/accommodationTypes.js'
 import { CATEGORIES } from '../../data/categories.js'
 import { EVENT_TYPES } from '../../data/eventTypes.js'
+import {
+  findGovernorateByName,
+  findGovernorateBySlug,
+  GOVERNORATES,
+} from '../../data/governorates.js'
 import { toLatLng } from '../../lib/destinationsApi.js'
 import { createService, fetchDestinationsList, updateService } from '../../lib/servicesApi.js'
 import { AuthField, FormAlert } from '../auth/AuthLayout.jsx'
@@ -70,6 +75,10 @@ export default function ServiceForm({ service }) {
   const [generalError, setGeneralError] = useState(null)
   const [submitting, setSubmitting] = useState(false)
   const [destinations, setDestinations] = useState({ items: [], error: null, reload: 0 })
+  // US2.4 : gouvernorat qui filtre la liste des destinations (en modification : celui du service).
+  const [governorate, setGovernorate] = useState(
+    () => findGovernorateByName(service?.destination?.region)?.slug || '',
+  )
   const fileInputRef = useRef(null)
   const photosRef = useRef(photos)
 
@@ -105,6 +114,18 @@ export default function ServiceForm({ service }) {
   const category = SERVICE_CATEGORIES.find((cat) => cat.type === type)
   const destination = destinations.items.find((dest) => dest._id === values.destination)
   const destinationCenter = destination ? toLatLng(destination.location) : null
+  const governorateName = findGovernorateBySlug(governorate)?.name
+  const destinationChoices = governorateName
+    ? destinations.items.filter((dest) => dest.region === governorateName)
+    : destinations.items
+
+  const chooseGovernorate = (event) => {
+    const slug = event.target.value
+    setGovernorate(slug)
+    // La destination choisie n'est plus proposée : il faut en choisir une autre.
+    const name = findGovernorateBySlug(slug)?.name
+    if (name && destination && destination.region !== name) setValue('destination', '')
+  }
   const latitude = Number.parseFloat(values.latitude)
   const longitude = Number.parseFloat(values.longitude)
   const position =
@@ -278,13 +299,41 @@ export default function ServiceForm({ service }) {
             )}
 
             <div className="auth-form__row">
+              {/* US2.4 : le gouvernorat (facultatif) réduit la liste des destinations. */}
+              <div className="services-page__field">
+                <label htmlFor={id('governorate')} className="label auth-form__label">
+                  Gouvernorat
+                </label>
+                <select
+                  id={id('governorate')}
+                  className="services-page__input texte"
+                  value={governorate}
+                  aria-describedby={`${id('governorate')}-aide`}
+                  onChange={chooseGovernorate}
+                >
+                  <option value="">Tous les gouvernorats</option>
+                  {GOVERNORATES.map((item) => (
+                    <option key={item.slug} value={item.slug}>
+                      {item.name}
+                    </option>
+                  ))}
+                </select>
+                <p id={`${id('governorate')}-aide`} className="legende auth-form__hint">
+                  Pour trouver plus vite votre destination.
+                </p>
+              </div>
+
               {field(
                 'destination',
                 'Destination',
                 (props) => (
                   <select {...props}>
-                    <option value="">Choisissez une destination</option>
-                    {destinations.items.map((dest) => (
+                    <option value="">
+                      {governorateName && destinationChoices.length === 0
+                        ? 'Aucune destination dans ce gouvernorat'
+                        : 'Choisissez une destination'}
+                    </option>
+                    {destinationChoices.map((dest) => (
                       <option key={dest._id} value={dest._id}>
                         {dest.name} ({dest.region})
                       </option>
@@ -293,6 +342,9 @@ export default function ServiceForm({ service }) {
                 ),
                 { required: true },
               )}
+            </div>
+
+            <div className="auth-form__row">
 
               {field('address', 'Adresse', (props) => (
                 <input {...props} type="text" autoComplete="street-address" maxLength={250} />

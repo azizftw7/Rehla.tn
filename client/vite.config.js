@@ -7,5 +7,8 @@ export default defineConfig({
   test: {
     environment: 'jsdom',
     setupFiles: ['./src/test/setup.js'],
+    // Remplir un formulaire entier avec userEvent prend plusieurs secondes sous jsdom quand
+    // les fichiers tournent en parallèle : 5 s (valeur par défaut) ne suffit pas toujours.
+    testTimeout: 15000,
   },
 })

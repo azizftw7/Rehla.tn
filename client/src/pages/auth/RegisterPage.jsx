@@ -4,6 +4,7 @@ import { Link, Navigate, useLocation, useSearchParams } from 'react-router-dom'
 import Button from '../../components/Button.jsx'
 import Icon from '../../components/Icon.jsx'
 import { CATEGORIES } from '../../data/categories.js'
+import { GOVERNORATES } from '../../data/governorates.js'
 import { TRAVELER_PROFILES } from '../../data/travelerProfiles.js'
 import { useAuth } from '../../hooks/useAuth.js'
 import { isApprovedProvider } from '../../lib/providerApproval.js'
@@ -188,8 +189,16 @@ export default function RegisterPage() {
             ))}
 
             <div className="auth-form__row">
-              {field('provider.city', 'Ville', (props) => (
-                <input {...props} type="text" autoComplete="address-level2" />
+              {/* US2.4 : la ville est choisie parmi les 24 gouvernorats. */}
+              {field('provider.city', 'Ville (gouvernorat)', (props) => (
+                <select {...props} autoComplete="address-level1">
+                  <option value="">Choisissez un gouvernorat</option>
+                  {GOVERNORATES.map((governorate) => (
+                    <option key={governorate.slug} value={governorate.name}>
+                      {governorate.name}
+                    </option>
+                  ))}
+                </select>
               ))}
 
               {field(

@@ -2,6 +2,7 @@ import { execFile } from 'node:child_process';
 import { promisify } from 'node:util';
 import mongoose from 'mongoose';
 import { describe, expect, inject, it } from 'vitest';
+import { GOVERNORATE_NAMES, GOVERNORATES } from '../src/data/governorates.js';
 
 const run = promisify(execFile);
 const SEED_DB = 'seed-test';
@@ -23,7 +24,31 @@ describe('npm run seed', () => {
     const db = mongoose.connection.useDb(SEED_DB, { useCache: true });
     const count = (name) => db.collection(name).countDocuments();
 
-    expect(await count('destinations')).toBe(3);
+    // US2.4 : Djerba, Sidi Bou Saïd, Tozeur et le chef-lieu de chacun des 23 autres gouvernorats.
+    expect(await count('destinations')).toBe(26);
+    const regions = await db.collection('destinations').distinct('region');
+    expect(regions.sort()).toEqual([...GOVERNORATE_NAMES].sort());
+    for (const slug of ['djerba', 'sidi-bou-said', 'tozeur']) {
+      expect(await db.collection('destinations').countDocuments({ slug })).toBe(1);
+    }
+    for (const { name, capital, coordinates } of GOVERNORATES) {
+      const chefLieu = await db.collection('destinations').findOne({ name: capital });
+      expect(chefLieu, capital).toMatchObject({ region: name });
+      expect(chefLieu.location.coordinates).toEqual(coordinates);
+      expect(chefLieu.description?.length, capital).toBeGreaterThan(20);
+    }
+    // Services et transports de démo dans au moins 5 nouveaux gouvernorats.
+    const newRegionIds = await db
+      .collection('destinations')
+      .distinct('_id', { region: { $nin: ['Médenine', 'Tozeur', 'Tunis'] } });
+    const withServices = await db
+      .collection('services')
+      .distinct('destination', { destination: { $in: newRegionIds } });
+    const withTransports = await db
+      .collection('transports')
+      .distinct('destination', { destination: { $in: newRegionIds } });
+    expect(withServices.length).toBeGreaterThanOrEqual(5);
+    expect(withTransports.length).toBeGreaterThanOrEqual(5);
     expect(await count('users')).toBe(10);
     expect(await db.collection('users').countDocuments({ role: 'admin' })).toBe(1);
     expect(await db.collection('users').countDocuments({ role: 'prestataire' })).toBe(3);

@@ -1,4 +1,4 @@
-import { render, screen, within } from '@testing-library/react'
+import { render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter, Route, Routes } from 'react-router-dom'
 import { describe, expect, it, vi } from 'vitest'
@@ -252,5 +252,94 @@ describe('DestinationsPage', () => {
       expect(screen.getByTestId('location')).toHaveTextContent(/^\/destinations$/)
       expect(await screen.findAllByRole('article')).toHaveLength(2)
     })
+  })
+})
+
+describe('DestinationsPage — filtre Gouvernorat (US2.4)', () => {
+  it('propose les 24 gouvernorats, plus « Tous les gouvernorats »', async () => {
+    mockApi()
+    renderPage()
+    await screen.findAllByRole('article')
+
+    const select = screen.getByLabelText('Gouvernorat')
+    const options = within(select).getAllByRole('option')
+    expect(options).toHaveLength(25)
+    expect(options[0]).toHaveTextContent('Tous les gouvernorats (24)')
+    expect(options.map((o) => o.value)).toContain('le-kef')
+    expect(select).toHaveValue('')
+  })
+
+  it('filtre la grille et la carte, et garde le choix dans l’URL', async () => {
+    const user = userEvent.setup()
+    const fetchMock = mockApi({
+      grid: [list(DESTINATIONS), list([DESTINATIONS[0]])],
+      map: [list(DESTINATIONS), list([DESTINATIONS[0]])],
+    })
+    renderPage('/destinations?search=e&types=hebergement&page=2')
+    await screen.findAllByRole('article')
+
+    await user.selectOptions(screen.getByLabelText('Gouvernorat'), 'Médenine')
+
+    // La recherche et les types sont gardés ; la pagination repart de la page 1.
+    expect(screen.getByTestId('location')).toHaveTextContent(
+      '/destinations?search=e&types=hebergement&region=medenine',
+    )
+    expect(fetchMock).toHaveBeenCalledWith(
+      expect.stringContaining('/destinations?search=e&types=hebergement&region=medenine&page=1&limit=12'),
+      expect.any(Object),
+    )
+    expect(fetchMock).toHaveBeenCalledWith(
+      expect.stringMatching(/\/destinations\?search=e&types=hebergement&region=medenine&limit=100$/),
+      expect.any(Object),
+    )
+    await waitFor(() =>
+      expect(screen.getByTestId('destinations-map')).toHaveAttribute('data-destinations', 'djerba'),
+    )
+  })
+
+  it('relit le gouvernorat depuis l’URL ; un slug inconnu est ignoré', async () => {
+    const fetchMock = mockApi()
+    const { unmount } = renderPage('/destinations?region=le-kef')
+    await screen.findAllByRole('article')
+    expect(screen.getByLabelText('Gouvernorat')).toHaveValue('le-kef')
+    expect(fetchMock).toHaveBeenCalledWith(
+      expect.stringContaining('region=le-kef'),
+      expect.any(Object),
+    )
+    unmount()
+
+    const other = mockApi()
+    renderPage('/destinations?region=atlantide')
+    await screen.findAllByRole('article')
+    expect(screen.getByLabelText('Gouvernorat')).toHaveValue('')
+    expect(other.mock.calls.every(([url]) => !url.includes('region='))).toBe(true)
+  })
+
+  it('gouvernorat sans destination : message et retour à tous les gouvernorats', async () => {
+    const user = userEvent.setup()
+    mockApi({ grid: [list([]), list(DESTINATIONS)], map: [list([]), list(DESTINATIONS)] })
+    renderPage('/destinations?region=zaghouan')
+
+    expect(
+      await screen.findByRole('heading', {
+        name: 'Aucune destination pour le gouvernorat « Zaghouan »',
+      }),
+    ).toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: 'Voir tous les gouvernorats' }))
+
+    expect(screen.getByTestId('location')).toHaveTextContent(/^\/destinations$/)
+    expect(await screen.findAllByRole('article')).toHaveLength(2)
+  })
+
+  it('« Effacer les filtres » retire aussi le gouvernorat', async () => {
+    const user = userEvent.setup()
+    mockApi()
+    renderPage('/destinations?region=tozeur')
+    await screen.findAllByRole('article')
+
+    await user.click(screen.getByRole('button', { name: 'Effacer les filtres' }))
+
+    expect(screen.getByTestId('location')).toHaveTextContent(/^\/destinations$/)
+    expect(screen.getByLabelText('Gouvernorat')).toHaveValue('')
   })
 })

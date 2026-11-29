@@ -2,6 +2,8 @@
 // Tous les noms d'établissements, de prestataires et de guides sont FICTIFS.
 // Les références entre objets passent par des clés (ex. destination: 'djerba') résolues par seed.js.
 
+import { GOVERNORATES } from '../src/data/governorates.js';
+
 const point = (lng, lat) => ({ type: 'Point', coordinates: [lng, lat] });
 
 // Date relative au jour du seed (pour qu'une offre de démo soit toujours en cours).
@@ -18,7 +20,8 @@ export const users = [
     provider: {
       businessName: 'Nour Évasions',
       activityType: 'hebergement',
-      city: 'Djerba',
+      // US2.4 : la ville est choisie dans la liste des gouvernorats.
+      city: 'Médenine',
       phone: '+216 00 000 101',
       approval: 'approuve',
     },
@@ -95,6 +98,64 @@ export const users = [
   },
 ];
 
+/** Description courte du chef-lieu de chaque gouvernorat (sans nom de commerce). */
+const CAPITAL_DESCRIPTIONS = {
+  ariana:
+    'Ville au nord de Tunis, connue pour ses roses et ses jardins, près de la lagune de Raoued.',
+  beja: 'Ville du Nord-Ouest au cœur des plaines à blé, avec sa médina ; le site antique de Dougga est tout proche.',
+  'ben-arous':
+    'Au sud de Tunis, entre les vignobles de la plaine de Mornag et le parc national du Bou Kornine.',
+  bizerte:
+    'Ville portuaire du Nord avec son vieux port, sa kasbah et ses plages sur la Méditerranée.',
+  gabes: 'Oasis au bord de la mer, entre palmeraie et golfe, réputée pour son marché au henné.',
+  gafsa: 'Ville du Sud-Ouest aux bassins romains, point de départ vers les oasis de montagne.',
+  jendouba:
+    'Ville du Nord-Ouest proche du site antique de Bulla Regia et de ses maisons souterraines.',
+  kairouan:
+    "Ville sainte inscrite au patrimoine mondial de l'UNESCO : Grande Mosquée, médina et tapis.",
+  kasserine:
+    'Ville des hautes steppes au pied du djebel Chambi, plus haut sommet du pays, près de Sbeïtla.',
+  kebili:
+    'Oasis du Nefzaoua au bord du chott el-Jérid, réputée pour ses dattes, à deux pas de Douz.',
+  'le-kef':
+    'Ville perchée du Nord-Ouest avec sa kasbah, sa médina et de larges vues sur le Haut Tell.',
+  mahdia:
+    'Presqu’île du Sahel aux plages de sable blanc, avec la porte Skifa el-Kahla et sa médina.',
+  'la-manouba':
+    'À l’ouest de Tunis, entre plaines agricoles et anciens palais, près de la vallée de la Medjerda.',
+  medenine:
+    'Ville du Sud-Est connue pour ses ksour, anciens greniers fortifiés, sur la route de Djerba.',
+  monastir: 'Ville côtière du Sahel avec son ribat face à la mer, sa marina et ses plages.',
+  nabeul:
+    'Capitale du cap Bon, réputée pour sa poterie, ses agrumes et ses plages, près de Hammamet.',
+  sfax: 'Deuxième ville du pays : médina entourée de remparts et port d’embarquement pour Kerkennah.',
+  'sidi-bouzid':
+    'Ville du centre au cœur d’une grande région agricole : oliviers, amandiers et maraîchage.',
+  siliana:
+    'Ville du Haut Tell entourée de collines, proche du site antique de Makthar et de son barrage.',
+  sousse: "Perle du Sahel : médina inscrite à l'UNESCO, ribat, port et longues plages de sable.",
+  tataouine:
+    'Porte du désert du Sud, entourée de ksour perchés comme Chenini et Ksar Ouled Soltane.',
+  tunis:
+    "La capitale : médina inscrite à l'UNESCO, souks, musée du Bardo et avenue Habib-Bourguiba.",
+  zaghouan:
+    'Au pied du djebel Zaghouan, avec le temple des Eaux, départ de l’aqueduc romain vers Carthage.',
+};
+
+/** Destinations des chefs-lieux (clé = slug du gouvernorat), sauf Tozeur déjà présente. */
+function capitalDestinations() {
+  return GOVERNORATES.filter((governorate) => governorate.slug !== 'tozeur').map(
+    ({ name, slug, capital, coordinates }) => ({
+      key: slug,
+      name: capital,
+      region: name,
+      description: CAPITAL_DESCRIPTIONS[slug],
+      location: point(...coordinates),
+      coverImage: `https://placehold.co/1200x600?text=${encodeURIComponent(capital)}`,
+    }),
+  );
+}
+
 // Coordonnées réelles (centre-ville), au format GeoJSON [longitude, latitude].
 export const destinations = [
   {
@@ -124,6 +185,8 @@ export const destinations = [
     location: point(10.3417, 36.8687),
     coverImage: 'https://placehold.co/1200x600?text=Sidi+Bou+Said',
   },
+  // US2.4 : le chef-lieu de chaque gouvernorat (Tozeur est déjà ci-dessus).
+  ...capitalDestinations(),
 ];
 
 export const services = [
@@ -378,6 +441,134 @@ export const services = [
     price: { amount: 180, unit: 'journée' },
     languages: ['arabe', 'français', 'allemand', 'italien'],
   },
+
+  // --- US2.4 : nouveaux gouvernorats (noms fictifs) ---
+  {
+    key: 'sousse-hebergement',
+    type: 'hebergement',
+    accommodationType: 'dar',
+    name: 'Dar Néroli du Sahel',
+    description: 'Maison traditionnelle de cinq chambres dans la médina, terrasse sur les toits.',
+    destination: 'sousse',
+    provider: 'prestataire1',
+    location: point(10.6375, 35.8272),
+    address: 'Médina, Sousse',
+    price: { amount: 150, unit: 'nuit' },
+  },
+  {
+    key: 'sousse-activite',
+    type: 'activite',
+    name: 'Atelier de mosaïque du Sahel',
+    description:
+      'Initiation de deux heures à la mosaïque romaine, chaque participant repart avec sa pièce.',
+    destination: 'sousse',
+    provider: 'prestataire1',
+    location: point(10.6389, 35.8245),
+    address: 'Près du musée archéologique, Sousse',
+    price: { amount: 50, unit: 'personne' },
+    activityCategory: 'Artisanat',
+  },
+  {
+    key: 'kairouan-restaurant',
+    type: 'restaurant',
+    name: 'Le Makroudh Rêveur',
+    description: 'Cuisine kairouanaise et pâtisseries maison, à deux pas des remparts.',
+    destination: 'kairouan',
+    provider: 'prestataire2',
+    location: point(10.1009, 35.6772),
+    address: 'Avenue de la Médina, Kairouan',
+    price: { amount: 30, unit: 'repas' },
+    cuisine: 'Tunisienne',
+  },
+  {
+    key: 'kairouan-activite',
+    type: 'activite',
+    name: 'Promenade des tapissiers',
+    description: 'Visite à pied des ateliers de tissage de la médina, avec un artisan.',
+    destination: 'kairouan',
+    provider: 'prestataire2',
+    location: point(10.0985, 35.6795),
+    address: 'Médina, Kairouan',
+    free: true,
+    activityCategory: 'Culture',
+  },
+  {
+    key: 'bizerte-hebergement',
+    type: 'hebergement',
+    accommodationType: 'appartement',
+    name: 'Studios des Mouettes Rieuses',
+    description: 'Studios lumineux avec vue sur le vieux port et les barques de pêcheurs.',
+    destination: 'bizerte',
+    provider: 'prestataire1',
+    location: point(9.8705, 37.2741),
+    address: 'Quai du vieux port, Bizerte',
+    price: { amount: 120, unit: 'nuit' },
+  },
+  {
+    key: 'nabeul-activite',
+    type: 'activite',
+    name: 'Atelier poterie du cap Bon',
+    description: 'Tour de potier et décoration à la main, pour adultes et enfants.',
+    destination: 'nabeul',
+    provider: 'prestataire1',
+    location: point(10.7318, 36.4561),
+    address: 'Quartier des potiers, Nabeul',
+    price: { amount: 40, unit: 'personne' },
+    activityCategory: 'Artisanat',
+  },
+  {
+    key: 'nabeul-evenement',
+    type: 'evenement',
+    name: 'Fête des agrumes du cap Bon',
+    description: 'Marché de producteurs, dégustations et musique en plein air.',
+    destination: 'nabeul',
+    provider: 'prestataire1',
+    location: point(10.7376, 36.4519),
+    address: 'Place centrale, Nabeul',
+    free: true,
+    event: {
+      eventType: 'Fête locale',
+      startDate: '2027-03-20',
+      endDate: '2027-03-22',
+      hours: '10h – 19h',
+    },
+  },
+  {
+    key: 'le-kef-hebergement',
+    type: 'hebergement',
+    accommodationType: 'maison-hotes',
+    name: 'Maison des Hauteurs du Tell',
+    description: "Maison d'hôtes en pierre sous la kasbah, vue sur la plaine au lever du soleil.",
+    destination: 'le-kef',
+    provider: 'prestataire2',
+    location: point(8.7121, 36.1834),
+    address: 'Haut de la médina, Le Kef',
+    price: { amount: 110, unit: 'nuit' },
+  },
+  {
+    key: 'tataouine-activite',
+    type: 'activite',
+    name: 'Randonnée des ksour perchés',
+    description: 'Journée accompagnée entre ksour et villages berbères, déjeuner inclus.',
+    destination: 'tataouine',
+    provider: 'prestataire2',
+    location: point(10.4512, 32.9301),
+    address: 'Départ du centre de Tataouine',
+    price: { amount: 90, unit: 'personne' },
+    activityCategory: 'Randonnée',
+  },
+  {
+    key: 'tataouine-restaurant',
+    type: 'restaurant',
+    name: 'Le Four des Ksour Endormis',
+    description: 'Couscous à l’agneau et pain cuit au feu de bois, dans une cour voûtée.',
+    destination: 'tataouine',
+    provider: 'prestataire2',
+    location: point(10.4535, 32.9286),
+    address: 'Route des ksour, Tataouine',
+    price: { amount: 28, unit: 'repas' },
+    cuisine: 'Tunisienne du Sud',
+  },
 ];
 
 export const offers = [
@@ -558,6 +749,67 @@ export const transports = [
     duration: 35,
     schedule: 'Toutes les 15 à 20 minutes, de 4h à minuit',
     operator: 'Train de banlieue nord (démo)',
+  },
+  // US2.4 : nouveaux gouvernorats.
+  {
+    type: 'train',
+    from: 'Tunis',
+    to: 'Sousse',
+    destination: 'sousse',
+    price: 12,
+    duration: 140,
+    schedule: 'Plusieurs départs par jour',
+    operator: 'Réseau ferroviaire national (démo)',
+  },
+  {
+    type: 'louage',
+    from: 'Tunis',
+    to: 'Kairouan',
+    destination: 'kairouan',
+    price: 15,
+    duration: 150,
+    schedule: 'Départ dès que le louage est complet, de 6h à 19h',
+    operator: 'Station de louages de Tunis (démo)',
+  },
+  {
+    type: 'bus',
+    from: 'Tunis',
+    to: 'Bizerte',
+    destination: 'bizerte',
+    price: 6,
+    duration: 75,
+    schedule: 'Toutes les heures, de 6h à 20h',
+    operator: 'Transporteur régional (démo)',
+  },
+  {
+    type: 'train',
+    from: 'Tunis',
+    to: 'Nabeul',
+    destination: 'nabeul',
+    price: 7,
+    duration: 90,
+    schedule: 'Quatre départs par jour',
+    operator: 'Réseau ferroviaire national (démo)',
+  },
+  {
+    type: 'louage',
+    from: 'Tunis',
+    to: 'Le Kef',
+    destination: 'le-kef',
+    price: 18,
+    duration: 180,
+    schedule: 'Départ dès que le louage est complet, de 6h à 17h',
+    operator: 'Station de louages de Tunis (démo)',
+  },
+  {
+    type: 'bus',
+    from: 'Tunis',
+    to: 'Tataouine',
+    destination: 'tataouine',
+    price: 45,
+    duration: 540,
+    schedule: 'Départ à 20h, arrivée le matin',
+    operator: 'Transporteur interurbain (démo)',
   },
 ].map((transport) => ({
   ...transport,

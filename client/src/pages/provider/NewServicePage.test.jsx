@@ -376,3 +376,49 @@ describe('buildFormData', () => {
     })
   })
 })
+
+describe('NewServicePage — gouvernorat (US2.4)', () => {
+  const destinationOptions = () =>
+    within(screen.getByLabelText('Destination *'))
+      .getAllByRole('option')
+      .map((option) => option.textContent)
+
+  it('propose les 24 gouvernorats et filtre les destinations', async () => {
+    const user = userEvent.setup()
+    mockApi({ 'GET /destinations': () => jsonResponse(DESTINATIONS) })
+    renderPage()
+    await waitFor(() => expect(destinationOptions()).toHaveLength(3))
+
+    const governorate = screen.getByLabelText('Gouvernorat')
+    expect(within(governorate).getAllByRole('option')).toHaveLength(25)
+    expect(governorate).toHaveAccessibleDescription('Pour trouver plus vite votre destination.')
+
+    await user.selectOptions(governorate, 'Tozeur')
+    expect(destinationOptions()).toEqual(['Choisissez une destination', 'Tozeur (Tozeur)'])
+
+    await user.selectOptions(governorate, 'Zaghouan')
+    expect(destinationOptions()).toEqual(['Aucune destination dans ce gouvernorat'])
+
+    await user.selectOptions(governorate, '')
+    expect(destinationOptions()).toEqual([
+      'Choisissez une destination',
+      'Djerba (Médenine)',
+      'Tozeur (Tozeur)',
+    ])
+  })
+
+  it('changer de gouvernorat retire une destination qui n’en fait pas partie', async () => {
+    const user = userEvent.setup()
+    mockApi({ 'GET /destinations': () => jsonResponse(DESTINATIONS) })
+    renderPage()
+    await waitFor(() => expect(destinationOptions()).toHaveLength(3))
+
+    const destination = screen.getByLabelText('Destination *')
+    await user.selectOptions(destination, 'Djerba (Médenine)')
+    await user.selectOptions(screen.getByLabelText('Gouvernorat'), 'Médenine')
+    expect(destination).toHaveValue('d1')
+
+    await user.selectOptions(screen.getByLabelText('Gouvernorat'), 'Tozeur')
+    expect(destination).toHaveValue('')
+  })
+})

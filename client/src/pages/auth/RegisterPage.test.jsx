@@ -171,7 +171,13 @@ describe('RegisterPage — prestataire', () => {
       'guide',
     ])
     await user.selectOptions(activity, 'Activité')
-    await user.type(screen.getByLabelText('Ville'), 'Tozeur')
+    // US2.4 : la ville se choisit parmi les 24 gouvernorats.
+    const city = screen.getByLabelText('Ville (gouvernorat)')
+    const cities = within(city).getAllByRole('option').map((o) => o.value)
+    expect(cities).toHaveLength(25)
+    expect(cities.slice(0, 3)).toEqual(['', 'Ariana', 'Béja'])
+    expect(cities).toContain('Le Kef')
+    await user.selectOptions(city, 'Tozeur')
     await user.type(screen.getByLabelText('Téléphone'), '+216 76 000 000')
     await user.click(screen.getByRole('button', { name: 'Créer mon compte' }))
 

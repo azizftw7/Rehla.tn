@@ -5,6 +5,7 @@ import RequireApprovedProvider from './components/RequireApprovedProvider.jsx'
 import AdminDashboardPage from './pages/admin/AdminDashboardPage.jsx'
 import AdminModerationPage from './pages/admin/AdminModerationPage.jsx'
 import AdminUsersPage from './pages/admin/AdminUsersPage.jsx'
+import AccountPage from './pages/account/AccountPage.jsx'
 import ChangePasswordPage from './pages/account/ChangePasswordPage.jsx'
 import LoginPage from './pages/auth/LoginPage.jsx'
 import RegisterPage from './pages/auth/RegisterPage.jsx'
@@ -34,6 +35,14 @@ export default function App() {
         <Route path="services/:id" element={<ServiceDetailPage />} />
         <Route path="connexion" element={<LoginPage />} />
         <Route path="inscription" element={<RegisterPage />} />
+        <Route
+          path="mon-compte"
+          element={
+            <ProtectedRoute>
+              <AccountPage />
+            </ProtectedRoute>
+          }
+        />
         <Route
           path="mon-compte/mot-de-passe"
           element={

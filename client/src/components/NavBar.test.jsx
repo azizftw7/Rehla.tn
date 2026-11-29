@@ -33,7 +33,7 @@ describe('NavBar — utilisateur connecté', () => {
     renderConnected({ _id: 'u1', name: 'Amel Trabelsi', role: 'voyageur' })
 
     expect(await screen.findByText('Amel Trabelsi')).toBeInTheDocument()
-    expect(screen.getByText(/Connecté en tant que/)).toHaveClass('visually-hidden')
+    expect(screen.getByText(/Mon compte :/)).toHaveClass('visually-hidden')
     expect(screen.getByRole('button', { name: 'Déconnexion' })).toBeInTheDocument()
     expect(screen.queryByRole('link', { name: 'Connexion' })).not.toBeInTheDocument()
     expect(screen.queryByRole('link', { name: 'Inscription' })).not.toBeInTheDocument()
@@ -121,18 +121,40 @@ describe('NavBar — utilisateur connecté', () => {
       { _id: 'p1', name: 'Karim Jlassi', role: 'prestataire', provider: { approval: 'approuve' } },
     ],
     ['admin', { _id: 'a1', name: 'Admin Rehla', role: 'admin' }],
-  ])('propose « Mot de passe » à un compte %s', async (_role, account) => {
+  ])('US1.6 — le nom d’un compte %s mène à « Mon compte »', async (_role, account) => {
     renderConnected(account)
 
-    expect(await screen.findByRole('link', { name: 'Mot de passe' })).toHaveAttribute(
-      'href',
-      '/mon-compte/mot-de-passe',
-    )
+    expect(
+      await screen.findByRole('link', { name: `Mon compte : ${account.name}` }),
+    ).toHaveAttribute('href', '/mon-compte')
   })
 
-  it('pas de lien « Mot de passe » pour un visiteur', () => {
+  it('pas de lien « Mon compte » pour un visiteur', () => {
     renderWithRouter(<NavBar />)
-    expect(screen.queryByRole('link', { name: 'Mot de passe' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('link', { name: /Mon compte/ })).not.toBeInTheDocument()
+  })
+
+  it('US1.6 — affiche la photo de profil, sinon l’initiale', async () => {
+    const { unmount } = renderConnected({
+      _id: 'u1',
+      name: 'Amel Trabelsi',
+      role: 'voyageur',
+      avatarUrl: 'https://res.cloudinary.com/demo/image/upload/rehla/avatars/amel.png',
+    })
+    const link = await screen.findByRole('link', { name: 'Mon compte : Amel Trabelsi' })
+    // Photo décorative : le nom est écrit à côté.
+    const photo = link.querySelector('img')
+    expect(photo).toHaveAttribute(
+      'src',
+      'https://res.cloudinary.com/demo/image/upload/rehla/avatars/amel.png',
+    )
+    expect(photo).toHaveAttribute('alt', '')
+    unmount()
+
+    renderConnected({ _id: 'u2', name: 'karim', role: 'voyageur' })
+    const other = await screen.findByRole('link', { name: 'Mon compte : karim' })
+    expect(other.querySelector('img')).toBeNull()
+    expect(other.querySelector('.avatar')).toHaveTextContent(/^K$/)
   })
 
   it('déconnecte l’utilisateur (y compris depuis le menu mobile)', async () => {

@@ -101,13 +101,23 @@
   min-width: 0;
   margin: 0;
   padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-md);
   color: var(--encre);
   font-weight: 500;
+  text-decoration: none;
+  transition:
+    background-color var(--duree-base) var(--ease-standard),
+    color var(--duree-base) var(--ease-standard);
 }
 
-.navbar__user svg {
-  flex-shrink: 0;
+/* US1.6 : le nom mène à « Mon compte ». */
+.navbar__user:hover {
+  background: var(--surface-alt);
+}
+
+.navbar__user.active {
   color: var(--bleu);
+  background: var(--bleu-pale);
 }
 
 .navbar__user-name {

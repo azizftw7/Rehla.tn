@@ -2,6 +2,7 @@ import { render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter, Route, Routes } from 'react-router-dom'
 import { describe, expect, it } from 'vitest'
+import { AuthContext } from '../../context/authContextDef.js'
 import { jsonResponse, LocationDisplay, mockApi } from '../../test/utils.jsx'
 import MyServicesPage from './MyServicesPage.jsx'
 
@@ -38,6 +39,51 @@ function renderPage(entry = '/prestataire/services') {
     </MemoryRouter>,
   )
 }
+
+describe('MyServicesPage — photo de profil (US1.6)', () => {
+  const provider = (extra = {}) => ({
+    _id: 'p1',
+    name: 'Karim Jlassi',
+    role: 'prestataire',
+    provider: { businessName: 'Dar Yasmine', approval: 'approuve' },
+    ...extra,
+  })
+  const renderAs = (user) =>
+    render(
+      <AuthContext value={{ user, loading: false }}>
+        <MemoryRouter initialEntries={['/prestataire/services']}>
+          <MyServicesPage />
+        </MemoryRouter>
+      </AuthContext>,
+    )
+
+  it('affiche la photo du prestataire et son nom commercial, avec un lien vers son compte', async () => {
+    mockApi({ 'GET /provider/services': () => jsonResponse(page([])) })
+    const { container } = renderAs(
+      provider({ avatarUrl: 'https://res.cloudinary.com/demo/image/upload/rehla/avatars/k.png' }),
+    )
+
+    expect(screen.getByText('Dar Yasmine')).toBeInTheDocument()
+    expect(container.querySelector('.mes-services__identity img')).toHaveAttribute(
+      'src',
+      'https://res.cloudinary.com/demo/image/upload/rehla/avatars/k.png',
+    )
+    expect(screen.getByRole('link', { name: 'Modifier mon profil' })).toHaveAttribute(
+      'href',
+      '/mon-compte',
+    )
+    await screen.findByText('Vous n’avez encore publié aucun service')
+  })
+
+  it('sans photo : l’initiale du nom commercial', async () => {
+    mockApi({ 'GET /provider/services': () => jsonResponse(page([])) })
+    const { container } = renderAs(provider())
+
+    expect(container.querySelector('.mes-services__identity img')).toBeNull()
+    expect(container.querySelector('.mes-services__identity .avatar')).toHaveTextContent('D')
+    await screen.findByText('Vous n’avez encore publié aucun service')
+  })
+})
 
 describe('MyServicesPage — affichage', () => {
   it('affiche l’en-tête, le bouton « Publier un service » et la liste avec le badge « Masqué »', async () => {

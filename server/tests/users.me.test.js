@@ -29,8 +29,8 @@ describe('US1.5 — PUT /api/users/me', () => {
     const res = await updateMe(user, {
       name: '  Amel Trabelsi ',
       email: 'Nouvel.Email@Example.com',
+      currentPassword: TEST_PASSWORD,
       profile: 'resident',
-      avatarUrl: 'https://example.com/amel.png',
     });
 
     expect(res.status).toBe(200);
@@ -38,24 +38,77 @@ describe('US1.5 — PUT /api/users/me', () => {
       name: 'Amel Trabelsi',
       email: 'nouvel.email@example.com',
       profile: 'resident',
-      avatarUrl: 'https://example.com/amel.png',
     });
     expect(res.body.user).not.toHaveProperty('password');
 
     const saved = await User.findById(user._id);
     expect(saved.email).toBe('nouvel.email@example.com');
     expect(saved.profile).toBe('resident');
+    expect((await login('nouvel.email@example.com', TEST_PASSWORD)).status).toBe(200);
   });
 
   it('refuse un e-mail déjà pris par un autre compte (409)', async () => {
     await createUser({ email: 'pris@example.com' });
     const user = await createUser({ email: 'moi@example.com' });
 
-    const res = await updateMe(user, { email: 'PRIS@example.com' });
+    const res = await updateMe(user, { email: 'PRIS@example.com', currentPassword: TEST_PASSWORD });
 
     expect(res.status).toBe(409);
     expect(res.body.message).toBe('Cette adresse e-mail est déjà utilisée.');
+    expect(res.body.details).toEqual([
+      { field: 'email', message: 'Cette adresse e-mail est déjà utilisée.' },
+    ]);
     expect((await User.findById(user._id)).email).toBe('moi@example.com');
+  });
+
+  it('US1.6 — exige le mot de passe actuel pour changer d’e-mail', async () => {
+    const user = await createUser({ email: 'moi@example.com' });
+
+    const res = await updateMe(user, { email: 'nouveau@example.com', name: 'Nouveau nom' });
+
+    expect(res.status).toBe(400);
+    expect(res.body.details).toEqual([
+      {
+        field: 'currentPassword',
+        message: "Saisissez votre mot de passe actuel pour changer d'adresse e-mail.",
+      },
+    ]);
+    const saved = await User.findById(user._id);
+    expect(saved.email).toBe('moi@example.com');
+    // Rien n'est enregistré : pas même le nom envoyé avec.
+    expect(saved.name).not.toBe('Nouveau nom');
+  });
+
+  it('US1.6 — refuse le changement d’e-mail si le mot de passe est faux', async () => {
+    await createUser({ email: 'pris@example.com' });
+    const user = await createUser({ email: 'moi@example.com' });
+
+    const res = await updateMe(user, { email: 'pris@example.com', currentPassword: 'mauvais-mdp' });
+
+    // Le mot de passe est vérifié d'abord : une adresse prise n'est pas révélée.
+    expect(res.status).toBe(400);
+    expect(res.body.details).toEqual([
+      { field: 'currentPassword', message: 'Le mot de passe actuel est incorrect.' },
+    ]);
+    expect((await User.findById(user._id)).email).toBe('moi@example.com');
+  });
+
+  it('US1.6 — le mot de passe n’est pas demandé si l’e-mail ne change pas', async () => {
+    const user = await createUser({ email: 'moi@example.com' });
+
+    const res = await updateMe(user, { email: 'MOI@example.com ', name: 'Moi' });
+
+    expect(res.status).toBe(200);
+    expect(res.body.user.name).toBe('Moi');
+  });
+
+  it('US1.6 — un mot de passe seul n’est pas une modification', async () => {
+    const user = await createUser();
+
+    const res = await updateMe(user, { currentPassword: TEST_PASSWORD });
+
+    expect(res.status).toBe(400);
+    expect(res.body.details[0].message).toBe('Aucune modification à enregistrer.');
   });
 
   it('accepte de renvoyer son propre e-mail inchangé', async () => {
@@ -81,26 +134,87 @@ describe('US1.5 — PUT /api/users/me', () => {
     expect((await login('moi@example.com', TEST_PASSWORD)).status).toBe(200);
   });
 
-  it('supprime la photo avec une chaîne vide', async () => {
+  it('US1.6 — ignore la photo : elle se change seulement par PATCH /users/me/avatar', async () => {
     const user = await createUser({ avatarUrl: 'https://example.com/a.png' });
 
-    const res = await updateMe(user, { avatarUrl: '' });
+    const res = await updateMe(user, { name: 'Amel', avatarUrl: 'javascript:alert(1)' });
+    const onlyPhoto = await updateMe(user, { avatarUrl: '' });
 
     expect(res.status).toBe(200);
-    expect(res.body.user).not.toHaveProperty('avatarUrl');
+    expect(res.body.user.avatarUrl).toBe('https://example.com/a.png');
+    expect(onlyPhoto.status).toBe(400);
+    expect(onlyPhoto.body.details[0].message).toBe('Aucune modification à enregistrer.');
   });
 
-  it('refuse une URL de photo qui n’est pas en http(s)', async () => {
-    const user = await createUser();
+  it('US1.6 — un voyageur ne peut pas devenir prestataire ni se valider lui-même', async () => {
+    const voyageur = await createUser({ email: 'moi@example.com' });
+    const enAttente = await createUser({
+      role: 'prestataire',
+      provider: {
+        businessName: 'Dar Test',
+        activityType: 'restaurant',
+        city: 'Sfax',
+        phone: '+216 74 000 000',
+        approval: 'en_attente',
+      },
+    });
 
-    const res = await updateMe(user, { avatarUrl: 'javascript:alert(1)' });
+    const res1 = await updateMe(voyageur, { name: 'Voyageur', role: 'prestataire' });
+    const res2 = await updateMe(enAttente, {
+      name: 'Prestataire',
+      approval: 'approuve',
+      provider: { phone: '+216 74 111 111', approval: 'approuve', rejectionReason: 'x' },
+    });
+
+    expect(res1.status).toBe(200);
+    expect(res1.body.user.role).toBe('voyageur');
+    expect(res2.status).toBe(200);
+    expect(res2.body.user.provider).toEqual({
+      businessName: 'Dar Test',
+      activityType: 'restaurant',
+      city: 'Sfax',
+      phone: '+216 74 111 111',
+      approval: 'en_attente',
+    });
+  });
+
+  it('US1.6 — un prestataire modifie toute son activité', async () => {
+    const prestataire = await createUser({ role: 'prestataire' });
+
+    const res = await updateMe(prestataire, {
+      name: 'Sami Ben Ali',
+      provider: {
+        businessName: 'Café des Remparts',
+        activityType: 'restaurant',
+        city: 'Kairouan',
+        phone: '+216 77 123 456',
+      },
+    });
+
+    expect(res.status).toBe(200);
+    expect(res.body.user).toMatchObject({
+      name: 'Sami Ben Ali',
+      provider: {
+        businessName: 'Café des Remparts',
+        activityType: 'restaurant',
+        city: 'Kairouan',
+        phone: '+216 77 123 456',
+        approval: 'approuve',
+      },
+    });
+  });
+
+  it('US1.6 — refuse un téléphone ou un type d’activité invalide', async () => {
+    const prestataire = await createUser({ role: 'prestataire' });
+
+    const res = await updateMe(prestataire, {
+      provider: { phone: 'abc', activityType: 'transport' },
+    });
 
     expect(res.status).toBe(400);
-    expect(res.body.details).toEqual([
-      {
-        field: 'avatarUrl',
-        message: "L'URL de la photo doit commencer par http:// ou https://.",
-      },
+    expect(res.body.details.map((detail) => detail.field).sort()).toEqual([
+      'provider.activityType',
+      'provider.phone',
     ]);
   });
 

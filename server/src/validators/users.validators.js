@@ -8,24 +8,25 @@ import {
   providerShape,
 } from './auth.validators.js';
 
-const AVATAR_URL_INVALID = "L'URL de la photo doit commencer par http:// ou https://.";
+const currentPasswordField = z
+  .string({ error: 'Le mot de passe actuel doit être un texte.' })
+  .max(128, 'Le mot de passe ne peut pas dépasser 128 caractères.');
 
-// Chaîne vide = supprimer la photo.
-const avatarUrlField = z.union(
-  [z.url({ protocol: /^https?$/, error: AVATAR_URL_INVALID }), z.literal('')],
-  { error: AVATAR_URL_INVALID },
-);
+const EDITABLE_FIELDS = ['name', 'email', 'profile', 'provider'];
 
-// Tous les champs sont facultatifs ; rôle, statut et mot de passe ne se modifient pas ici.
+// US1.6 — Tous les champs sont facultatifs. Les champs non prévus sont ignorés : le rôle, le statut,
+// le mot de passe, la validation du prestataire (provider.approval) et la photo
+// (PATCH /users/me/avatar) ne se modifient jamais ici.
+// currentPassword n'est demandé que pour changer d'adresse e-mail.
 export const updateMeSchema = z
   .object({
     name: nameField.optional(),
     email: emailField.optional(),
-    avatarUrl: avatarUrlField.optional(),
+    currentPassword: currentPasswordField.optional(),
     profile: profileField.optional(),
     provider: z.object(providerShape, { error: PROVIDER_NOT_OBJECT }).partial().optional(),
   })
-  .refine((data) => Object.values(data).some((value) => value !== undefined), {
+  .refine((data) => EDITABLE_FIELDS.some((field) => data[field] !== undefined), {
     error: 'Aucune modification à enregistrer.',
   });
 

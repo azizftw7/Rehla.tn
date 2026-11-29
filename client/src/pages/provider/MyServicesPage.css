@@ -87,3 +87,28 @@
   margin: 0;
   color: var(--encre-2);
 }
+
+/* US1.6 : photo de profil et nom commercial au-dessus du titre. */
+.mes-services__identity {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  margin-bottom: var(--space-2);
+}
+
+.mes-services__identity-text {
+  display: grid;
+  gap: var(--space-1);
+  min-width: 0;
+}
+
+.mes-services__business {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.mes-services__account-link {
+  justify-self: start;
+  color: var(--bleu);
+  font-weight: 600;
+}
